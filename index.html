@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actora</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--muted:#5b6470;--line:#dde1e6;--card:#fff;--accent:#1a56c4;--btn:#eef2f7;
+--closed:#1e7b34;--closedbg:#e3f4e5;--open:#8a5a00;--openbg:#fff3cd;--red:#b3261e;--redbg:#fde2e2;--blue:#1a56c4;--bluebg:#e8f0fe;--raise:#6a3fa0;--raisebg:#f1e9fb;--client:#0b6b6b;--clientbg:#dff4f4}
+@media (prefers-color-scheme: dark){:root{--bg:#121417;--fg:#e8eaed;--muted:#9aa3ad;--line:#2c3138;--card:#1b1f24;--accent:#8ab4ff;--btn:#242a31;
+--closed:#7fd69a;--closedbg:#15301f;--open:#f3c96b;--openbg:#3a2f12;--red:#ff8a80;--redbg:#3d1d1b;--blue:#8ab4ff;--bluebg:#18284a;--raise:#c9b3ef;--raisebg:#2b2140;--client:#7fe0e0;--clientbg:#123333}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding-top:68px;padding-left:72px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.4;overflow-x:hidden}
+header{position:fixed;top:0;left:0;right:0;height:68px;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;z-index:6}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+main{padding:6px 10px 40px;max-width:620px;margin:0 auto}
+nav{position:fixed;top:68px;bottom:0;left:0;width:72px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);z-index:5;padding-top:4px;overflow-y:auto}
+nav button{flex:0 0 auto;width:100%;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:12px;line-height:1.2;cursor:pointer;padding:6px 4px;white-space:normal;text-align:center}
+nav button.active{color:var(--accent);font-weight:bold;background:var(--btn);box-shadow:inset 3px 0 0 var(--accent)}
+h2{font-size:18px;margin:14px 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+.banner{background:var(--bluebg);border-radius:10px;padding:12px;margin:10px 0;font-weight:bold;font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.decided{opacity:.6}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);min-height:44px}
+textarea{min-height:120px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+input[type=file]{min-height:auto;padding:8px;font-size:14px}
+.btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--fg);font:inherit;cursor:pointer;margin:6px 6px 0 0}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.danger{color:var(--red)}
+button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.searchbox{margin:8px 0 0}
+.searchwrap{position:relative}
+.searchwrap input{margin:0;padding-right:48px}
+.clearx{position:absolute;right:4px;top:4px;min-height:36px;min-width:36px;margin:0;padding:0;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:10px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.tabs .btn{flex:0 0 auto;white-space:nowrap;margin:0}
+.tabs .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.reviewbar{position:sticky;top:68px;background:var(--bg);padding:8px 0;z-index:4;border-bottom:1px solid var(--line)}
+.progress{font-weight:bold;margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;margin:0 6px 6px 0}
+.t-closed{color:var(--closed);background:var(--closedbg)}
+.t-open{color:var(--open);background:var(--openbg)}
+.t-red{color:var(--red);background:var(--redbg);font-weight:bold}
+.t-blue{color:var(--blue);background:var(--bluebg)}
+.t-raise{color:var(--raise);background:var(--raisebg)}
+.t-plain{color:var(--muted);background:var(--btn)}
+.t-client{color:var(--client);background:var(--clientbg)}
+.warn{color:var(--open);font-size:14px;margin:4px 0}
+.err{background:var(--redbg);color:var(--red);border-radius:10px;padding:12px;margin-top:10px;font-size:14px}
+.note{background:var(--openbg);color:var(--open);border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.busy{background:var(--bluebg);border-radius:10px;padding:12px;margin-top:10px;font-size:14px}
+.meta{color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.quote{font-style:italic;color:var(--muted);font-size:14px;border-left:3px solid var(--line);padding-left:8px;margin:8px 0;overflow-wrap:anywhere}
+.editor{border:1px dashed var(--accent);border-radius:10px;padding:10px;margin:8px 0}
+details{margin-top:8px;font-size:14px}
+summary{cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-items:center}
+.empty{color:var(--muted);padding:16px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px;text-align:left}
+th{background:var(--btn)}
+.toast{display:none;position:fixed;right:12px;bottom:12px;max-width:60vw;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<nav>
+  <button data-go="add">Add</button>
+  <button data-go="review">Review<span id="pendingCount"></span></button>
+  <button data-go="dashboard">Board</button>
+  <button data-go="settings">Settings</button>
+</nav>
+<header>
+  <h1>Actora</h1>
+  <p>From meeting conversations to project control.</p>
+</header>
+<main id="view"></main>
+<div id="toast" class="toast"></div>
+
+<script>
+var PROMPT_RULES = `You are helping a project manager track follow-through across meetings. I will paste two things: (1) the approved project record, a JSON list in which every item has an "id" such as "ITM-004", and (2) a new meeting transcript. Return only plain, valid JSON inside a single code block. Do not use backslashes, HTML codes or markdown inside the JSON.
+
+Structure:
+{
+  "status_updates": [
+    {"item_id": "ITM-000", "item": "", "current_status": "delivered | partially_delivered | open | repeated_open | overdue | unclear", "owner": null, "due_date_text": null, "evidence_quote": "", "quote_verbatim": true, "status_basis": "stated | inferred", "notes": ""}
+  ],
+  "new_items": [
+    {"type": "action | decision | risk | blocker | dependency | issue | assumption | change_request", "text": "", "owner": null, "due_date_text": null, "due_date_status": "not_stated | upcoming | overdue | unclear | exact", "evidence_quote": "", "quote_verbatim": true, "missing_fields": []}
+  ],
+  "summary_for_pm": ["", ""]
+}
+
+Rules:
+1. Write a status update for every record item that this transcript discusses. Discussed includes a direct mention, a status report, a commitment or a question about that same item. Do not write rows for items the transcript does not discuss. Do not write "not_mentioned" rows.
+2. Risks, issues, blockers and dependencies count as discussed when the transcript raises or reports on them, including by describing their effect. A risk or blocker discussed in the transcript must get a status update if it is in the record.
+3. One status update per record item per transcript. If the transcript discusses an item more than once, combine the discussion into one update.
+4. Use only IDs that appear in the record. Copy them exactly. Never invent an ID.
+5. Same task only. A quote can support a record item only if it is about that same task, using the same object and purpose. A related topic is not the same task. A performance environment booking is not the same as the QA environment review, and a defect count does not show that API specifications were delivered. When the transcript raises a related but different task, record it as a new item and do not update the existing one.
+6. Mark "delivered" only when the transcript clearly says the specific item was completed or resolved. Use "partially_delivered" only when the transcript confirms part of that same item was done. Name the gap in "notes".
+7. Mark "repeated_open" when the item was raised before and is still undecided or unfinished in this transcript.
+8. Quotes must be verbatim from this transcript. Never quote an earlier meeting as evidence of current status. If a quote is shortened, set "quote_verbatim" to false.
+9. New items: before adding anything to new_items, check whether it is the same task as a record item. Same task means the same object and the same purpose, even if the wording differs. If it is the same task, record it as a status update only. Only items with no counterpart in the record go in new_items.
+10. A risk, issue, blocker or dependency raised in this transcript that has no counterpart in the record goes in new_items, even if no one owns it. Leave its owner null and list "owner" in missing_fields.
+11. One item per question or commitment. If the transcript discusses one question or one commitment in several places, record it once. Do not create an issue and an action for the same question. Use the type that describes the question itself, and mention any follow-up step in the text.
+12. Owner rule: the owner is the person who clearly takes the item on in their own words. Someone who comments, checks something first or thinks something is fine is not the owner. Keep an owner already in the record unless this transcript clearly moves it.
+13. Relative dates such as "next week", "by Wednesday", "this afternoon" or "today" are "unclear". Use "exact" only for a specific calendar date.
+14. Use "decision" only when the transcript says something was agreed or decided.
+15. Record what the owner actually committed to. "I'll investigate" is not a fix.
+16. Before returning the JSON, run this self-check:
+   a. List every risk, issue, blocker and dependency the transcript mentions, including those described only by their effect.
+   b. For each one, confirm it appears either as a status update (if it matches a record item) or as a new item (if it has no counterpart). Add any that are missing.
+   c. Check that no two new items describe the same question or commitment. Merge any duplicates into one.
+   d. Check that every status update's quote is about the same task as its item, and that the item is discussed in this transcript. Remove any update that fails.
+   e. Check that every new item has no counterpart in the record. Move any that do to status_updates.
+   Only after this self-check, return the JSON.
+17. In "summary_for_pm", give three to six short plain-English lines covering what was delivered, what is still open, what is new, and what the PM must follow up.
+18. Return only the JSON, inside one code block.
+19. Never write item IDs such as ITM-004 in any text, notes, summary or title. Write each item's text as a short plain title that says what the task is, for example "Test scenarios start moved to 21 January".
+20. If a status update gives a new date for an existing item, put that date in "due_date_text", exactly as the transcript says it. Do not repeat the old date as the new one.
+21. Copy dates exactly as they are said. Do not add a year that the transcript does not give.
+`;
+
+var STATUSES = ["delivered","partially_delivered","open","repeated_open","overdue","unclear"];
+var TYPES = ["action","decision","risk","issue","assumption","dependency","blocker","change_request"];
+var DUE = ["exact","upcoming","overdue","unclear","not_stated"];
+// The AI call goes to our own Netlify function. The OpenRouter key lives on the server only.
+var AI_PATH = "/.netlify/functions/analyse";
+var VIEWS = [{key: "team", label: "Team view"}, {key: "client", label: "Client view"}, {key: "steerco", label: "SteerCo view"}];
+var AUDIENCES = ["team", "client", "steerco"];
+var AUD_LABEL = {team: "Team", client: "Client", steerco: "SteerCo"};
+var AUD_HELP = {
+  team: "Gets the open actions by owner, and the items with no owner.",
+  client: "Gets only items marked client-safe, without quotes or internal notes.",
+  steerco: "Gets a short executive summary: counts, open risks, decisions and unknown owners."
+};
+var DIGEST_MAX = 1800;
+var UNKNOWN_OWNER = "Unknown";
+var MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+
+function emptyRecipients(){
+  return {team: {to: [], cc: []}, client: {to: [], cc: []}, steerco: {to: [], cc: []}};
+}
+
+function defaults(){
+  return {
+    items: [], meetings: [], pending: null, audit: [],
+    settings: {accessPassword: "", projectName: "", recipients: emptyRecipients()},
+    draft: {number: "", transcript: "", meetingDate: "", reply: "", showManual: false, errors: [], errorStep: 1}
+  };
+}
+
+var state = defaults();
+var db = null;
+var undoStack = [];
+var view = "add";
+var dashView = "team";
+var dashSearch = "";
+var dashEditId = null;
+var activeTab = null;
+var editing = null;
+var busy = "";
+var notice = "";
+var lastLoad = null;
+var toastTimer = null;
+
+/* ---------- helpers ---------- */
+
+function esc(s){
+  return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function norm(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s+/g, " ").trim();
+}
+
+// Removes item IDs such as ITM-004 from any text the user will see.
+function cleanText(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/\s*\(\s*ITM-\d+\s*\)/gi, "")
+    .replace(/\bITM-\d+\b[:,]?\s*/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;:])/g, "$1")
+    .trim();
+}
+
+function num(s){
+  var m = /(\d+)/.exec(s || "");
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function pad(n){ return "ITM-" + ("000" + n).slice(-3); }
+function pad2(n){ return ("0" + n).slice(-2); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function capType(t){ return cap(String(t || "").replace(/_/g, " ")); }
+function statusText(st){ return cap(String(st || "unknown").replace(/_/g, " ")); }
+
+function statusClass(st){
+  if (st === "delivered" || st === "closed") return "t-closed";
+  if (st === "partially_delivered" || st === "open") return "t-open";
+  if (st === "repeated_open" || st === "overdue") return "t-red";
+  if (st === "unclear") return "t-blue";
+  return "t-plain";
+}
+
+// "exact" only for a day and a month together, or a full numeric date. Anything else with text is "unclear".
+function dateStatusFor(text){
+  var t = norm(text);
+  if (!t) return "not_stated";
+  var months = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
+  var dayMonth = new RegExp("\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:" + months + ")\\b", "i");
+  var monthDay = new RegExp("\\b(?:" + months + ")\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b", "i");
+  var numeric = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/;
+  if (dayMonth.test(t) || monthDay.test(t) || numeric.test(t)) return "exact";
+  return "unclear";
+}
+
+function monthIndex(word){ return MONTHS.indexOf(String(word || "").slice(0, 3).toLowerCase()); }
+
+function toISO(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+// Reads a due date such as "27 Jan", "January 27 2027" or "2027-01-27".
+// A date without a year is placed in the year nearest to the reference date.
+function parseDueDate(text, ref){
+  var t = norm(text), m, y, mo, dy, year = null;
+  if ((m = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(t))) return new Date(+m[1], +m[2] - 1, +m[3]);
+  if ((m = /\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/.exec(t))) {
+    y = +m[3]; if (y < 100) y += 2000;
+    return new Date(y, +m[2] - 1, +m[1]);
+  }
+  if ((m = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]{3,9})\.?(?:,?\s+(\d{4}))?/i.exec(t)) && monthIndex(m[2]) >= 0) {
+    dy = +m[1]; mo = monthIndex(m[2]); year = m[3] ? +m[3] : null;
+  } else if ((m = /\b([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i.exec(t)) && monthIndex(m[1]) >= 0) {
+    dy = +m[2]; mo = monthIndex(m[1]); year = m[3] ? +m[3] : null;
+  } else {
+    return null;
+  }
+  if (year) return new Date(year, mo, dy);
+  if (!ref) return null;
+  var cand = new Date(ref.getFullYear(), mo, dy);
+  var diff = (cand - ref) / 86400000;
+  if (diff < -182) cand = new Date(ref.getFullYear() + 1, mo, dy);
+  else if (diff > 182) cand = new Date(ref.getFullYear() - 1, mo, dy);
+  return cand;
+}
+
+// Finds a meeting date near the top of a transcript, such as "Date: 14 January 2027".
+function detectMeetingDate(transcript){
+  var head = String(transcript || "").slice(0, 1200);
+  var m = /(?:meeting\s+date|date)\s*[:\-]\s*([^\n]{3,40})/i.exec(head);
+  if (!m) return null;
+  var d = parseDueDate(m[1], new Date());
+  return d ? toISO(d) : null;
+}
+
+// The latest meeting date in the record. Items due before it are DELAYED.
+function referenceDate(){
+  var best = null;
+  state.meetings.forEach(function(m){
+    if (!m.date) return;
+    var d = new Date(m.date + "T00:00:00");
+    if (!best || d > best) best = d;
+  });
+  return best;
+}
+
+function isClosed(r){ return r.latest_status === "delivered" || r.latest_status === "closed"; }
+function isOpen(r){ return !isClosed(r); }
+function isAction(r){ return r.type === "action"; }
+function isRisk(r){ return ["risk","issue","blocker","dependency","assumption"].indexOf(r.type) !== -1; }
+function isDecision(r){ return r.type === "decision" || r.type === "change_request"; }
+function isClientSafe(r){ return r.audience === "client_safe"; }
+
+// The date that counts: a proposed revised date if there is one, otherwise the original.
+function effectiveDue(r){ return r.revised_due_date || r.due_date_text || null; }
+
+// Open items with a missing owner, or an action with no fixed due date.
+function missingFields(r){
+  var m = [];
+  if (!isOpen(r)) return m;
+  if (!r.owner) m.push("owner");
+  var e = effectiveDue(r);
+  if (isAction(r) && (!e || dateStatusFor(e) !== "exact")) m.push("due date");
+  return m;
+}
+
+// Open items with anything missing, or with a due date that is unclear.
+function isIncomplete(r){
+  if (!isOpen(r)) return false;
+  if (missingFields(r).length) return true;
+  var e = effectiveDue(r);
+  return !!e && dateStatusFor(e) !== "exact";
+}
+
+// Open items whose effective due date is before the latest meeting date.
+function isDelayed(r){
+  if (!isOpen(r)) return false;
+  var e = effectiveDue(r);
+  if (!e) return false;
+  var ref = referenceDate();
+  if (!ref) return false;
+  var d = parseDueDate(e, ref);
+  return !!d && d < ref;
+}
+
+function ownerTag(r){
+  if (!r.owner) return '<span class="warn">unknown</span>';
+  return esc(r.owner) + (r.owner_source === "manual" ? ' (manually updated)' : '');
+}
+
+// Shows the original date. A later proposed date appears in brackets after it.
+function dueTag(r){
+  var base = r.due_date_text, rev = r.revised_due_date;
+  if (!base && !rev) return 'Due: <span class="warn">unknown</span>';
+  var label = base ? esc(base) : '<span class="warn">unknown</span>';
+  if (base && dateStatusFor(base) !== "exact") label += ' (unclear)';
+  if (rev) label += ' (' + esc(rev) + ' proposed)';
+  if (r.due_date_source === "manual") label += ' (manually updated)';
+  return 'Due: ' + label;
+}
+
+function closedAt(r){
+  if (!isClosed(r)) return null;
+  var best = num(r.latest_meeting);
+  (r.history || []).forEach(function(h){
+    if (h.status === "delivered" || h.status === "closed") {
+      var n = num(h.meeting);
+      if (n && n < best) best = n;
+    }
+  });
+  return best;
+}
+
+function speakers(transcript){
+  var names = {};
+  String(transcript || "").split(/\r?\n/).forEach(function(line){
+    var m = /^\s*([A-Z][A-Za-z.' -]{0,40}?)\s*:\s*\S/.exec(line);
+    if (!m) return;
+    var name = m[1].trim();
+    if (/^meeting\b/i.test(name)) return;
+    names[name] = true;
+  });
+  return Object.keys(names);
+}
+
+function isSpeaker(owner, transcript){
+  var o = norm(owner).toLowerCase();
+  if (!o) return false;
+  return speakers(transcript).some(function(s){ return s.toLowerCase() === o; });
+}
+
+function extractJson(raw){
+  var t = String(raw || "").trim();
+  var a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a === -1 || b === -1 || b < a) return t;
+  return t.slice(a, b + 1);
+}
+
+function findItem(id){
+  for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+  return null;
+}
+
+function itemLabel(id){
+  var it = findItem(id);
+  if (!it) return "this item";
+  return it.text.length > 90 ? it.text.slice(0, 87) + "..." : it.text;
+}
+
+function normaliseItem(x){
+  var due = x.due_date_text || null;
+  return {
+    id: x.id, type: x.type || "action", text: cleanText(x.text || ""), owner: x.owner || null,
+    owner_source: x.owner ? (x.owner_source === "manual" ? "manual" : "transcript") : null,
+    first_meeting: x.first_meeting || "", due_date_text: due,
+    due_date_source: due ? (x.due_date_source || "transcript") : null,
+    revised_due_date: x.revised_due_date || null,
+    raised_quote: x.raised_quote || "",
+    latest_status: x.latest_status || "open", latest_meeting: x.latest_meeting || x.first_meeting || "",
+    notes: cleanText(x.notes || ""), history: Array.isArray(x.history) ? x.history : [],
+    audience: x.audience === "client_safe" ? "client_safe" : "internal"
+  };
+}
+
+function meetingsSeen(){
+  var seen = {};
+  state.items.forEach(function(r){
+    [num(r.first_meeting), num(r.latest_meeting)].forEach(function(n){ if (n) seen[n] = true; });
+    (r.history || []).forEach(function(h){ var n = num(h.meeting); if (n) seen[n] = true; });
+  });
+  return Object.keys(seen).map(Number).sort(function(a, b){ return a - b; });
+}
+
+function alreadyRecorded(n){
+  return state.meetings.some(function(m){ return m.number === n && m.status === "reviewed"; });
+}
+
+function recordedMessage(n){
+  return "Meeting " + n + " is already in the record, so it can't be analysed again. " +
+    "The record stays as it is. Use the next meeting number for a new transcript.";
+}
+
+function nextId(){
+  var max = 0;
+  state.items.forEach(function(i){
+    var m = /^ITM-(\d+)$/.exec(i.id);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return pad(max + 1);
+}
+
+// Items matching the search box. With no search, every item is returned.
+function scopeItems(){
+  var q = norm(dashSearch).toLowerCase();
+  if (!q) return state.items;
+  return state.items.filter(function(r){
+    var hay = [r.text, r.owner, r.type, r.first_meeting, r.latest_meeting, r.due_date_text, r.revised_due_date,
+      r.latest_status, statusText(r.latest_status), isClosed(r) ? "closed" : "open", isDelayed(r) ? "delayed" : "",
+      r.notes, r.raised_quote, r.owner_source === "manual" ? "manually updated" : "",
+      r.due_date_source === "manual" ? "manually updated" : "", isClientSafe(r) ? "client" : ""].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+}
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.style.display = "none"; }, 3000);
+}
+
+function logAudit(action, detail){
+  state.audit.unshift({time: new Date().toLocaleString(), action: action, detail: detail});
+  if (state.audit.length > 200) state.audit.length = 200;
+}
+
+function snapshot(){
+  undoStack.push(JSON.stringify({items: state.items, meetings: state.meetings, pending: state.pending}));
+  if (undoStack.length > 30) undoStack.shift();
+}
+
+async function undo(){
+  if (!undoStack.length) return;
+  var s = JSON.parse(undoStack.pop());
+  state.items = s.items;
+  state.meetings = s.meetings;
+  state.pending = s.pending;
+  editing = null;
+  await save();
+  render();
+  toast("Last step undone.");
+}
+
+/* ---------- storage on this computer (IndexedDB) ---------- */
+
+function openDB(){
+  return new Promise(function(res, rej){
+    var req = indexedDB.open("actora", 1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess = function(){ res(req.result); };
+    req.onerror = function(){ rej(req.error || new Error("unknown error")); };
+  });
+}
+
+// Reads saved settings. An old OpenRouter key saved in the browser is removed here,
+// so it no longer sits in the browser.
+function readSettings(saved){
+  var s = Object.assign({}, defaults().settings, saved || {});
+  var rec = emptyRecipients();
+  var savedRec = (saved && saved.recipients) || {};
+  AUDIENCES.forEach(function(aud){
+    rec[aud].to = Array.isArray(savedRec[aud] && savedRec[aud].to) ? savedRec[aud].to.slice() : [];
+    rec[aud].cc = Array.isArray(savedRec[aud] && savedRec[aud].cc) ? savedRec[aud].cc.slice() : [];
+  });
+  if (saved && saved.attendees && !rec.team.to.length) rec.team.to = parseList(saved.attendees);
+  s.recipients = rec;
+  delete s.attendees;
+  delete s.apiKey;
+  return s;
+}
+
+function loadState(){
+  return new Promise(function(res){
+    var r = db.transaction("kv", "readonly").objectStore("kv").get("state");
+    r.onsuccess = function(){
+      if (r.result) {
+        var saved = r.result;
+        state = Object.assign(defaults(), saved);
+        state.settings = readSettings(saved.settings);
+        state.draft = Object.assign(defaults().draft, saved.draft || {});
+        state.items = (saved.items || []).map(normaliseItem);
+      }
+      res();
+    };
+    r.onerror = function(){ res(); };
+  });
+}
+
+function save(){
+  return new Promise(function(res){
+    if (!db) { res(false); return; }
+    var tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put(JSON.parse(JSON.stringify(state)), "state");
+    tx.oncomplete = function(){ res(true); };
+    tx.onerror = function(){ toast("Could not save. Your last change may be lost."); res(false); };
+  });
+}
+
+/* ---------- recipients ---------- */
+
+function parseList(text){
+  return String(text || "").split(/[,;\n]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+}
+
+function emailOf(entry){
+  var m = /[^\s<>,;"']+@[^\s<>,;"']+/.exec(entry || "");
+  return m ? m[0] : "";
+}
+
+function addressesFrom(list){
+  return (list || []).map(emailOf).filter(Boolean);
+}
+
+/* ---------- AI call (through our Netlify function, never directly to OpenRouter) ---------- */
+
+async function askAI(prompt){
+  if (location.protocol === "file:") {
+    throw new Error("Open Actora from its web link. The AI runs on the server, so this file on your computer cannot reach it.");
+  }
+  var res, data = null;
+  try {
+    res = await fetch(AI_PATH, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "x-app-password": state.settings.accessPassword || ""},
+      body: JSON.stringify({prompt: prompt})
+    });
+    data = await res.json().catch(function(){ return null; });
+  } catch (e) {
+    throw new Error("The request could not reach the Actora server. Check your internet connection and try again.");
+  }
+  if (!res.ok) {
+    throw new Error((data && data.error) || ("The server returned an error (HTTP " + res.status + ")."));
+  }
+  if (!data || !data.text) throw new Error("The server returned an empty reply.");
+  return data.text;
+}
+
+/* ---------- navigation ---------- */
+
+function go(v){
+  view = v;
+  editing = null;
+  dashEditId = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function pendingLeft(){
+  var p = state.pending;
+  return p ? p.proposals.filter(function(x){ return x.state === "pending"; }).length : 0;
+}
+
+function nextStep(){
+  if (state.pending && pendingLeft()) return "Next: on Review, approve, change or reject each card.";
+  if (state.pending) return "Next: tap Finish review.";
+  if (!state.items.length) return "Next: paste a transcript or upload a file in step 1.";
+  return "Next: paste the next meeting's transcript or upload a file in step 1.";
+}
+
+function render(){
+  var n = pendingLeft();
+  document.getElementById("pendingCount").textContent = n ? " (" + n + ")" : "";
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-go") === view);
+  });
+  var body;
+  if (view === "add") body = renderAdd();
+  else if (view === "review") body = renderReview();
+  else if (view === "dashboard") body = renderDashboard();
+  else body = renderSettings();
+  var banner = view === "settings" ? "" : '<div class="banner">' + esc(nextStep()) + '</div>';
+  var note = notice ? '<div class="err">' + esc(notice) + '</div>' : "";
+  var work = busy ? '<div class="busy">' + esc(busy) + '</div>' : "";
+  document.getElementById("view").innerHTML = note + work + banner + body;
+}
+
+/* ---------- step 1: transcript and analysis ---------- */
+
+function nextMeetingNumber(){
+  var max = 0;
+  state.meetings.forEach(function(m){ if (m.number > max) max = m.number; });
+  return max + 1;
+}
+
+function upsertMeeting(number, transcript, status, date){
+  var found = state.meetings.filter(function(x){ return x.number === number; })[0];
+  if (!found) { found = {number: number}; state.meetings.push(found); }
+  found.transcript = transcript;
+  found.speakers = speakers(transcript);
+  found.status = status;
+  found.date = date || found.date || null;
+  state.meetings.sort(function(a, b){ return a.number - b.number; });
+}
+
+function buildPrompt(number, transcript){
+  var record = state.items.map(function(i){
+    return {id: i.id, type: i.type, text: i.text, owner: i.owner, due_date_text: effectiveDue(i),
+      latest_status: i.latest_status, first_meeting: i.first_meeting, latest_meeting: i.latest_meeting};
+  });
+  return PROMPT_RULES + "\n" +
+    "PROJECT RECORD (JSON):\n" + JSON.stringify(record, null, 2) +
+    "\n\nPEOPLE WHO SPEAK IN THIS TRANSCRIPT: " + speakers(transcript).join(", ") +
+    "\n\nMEETING " + number + " TRANSCRIPT:\n" + transcript;
+}
+
+function checkInputs(){
+  var d = state.draft;
+  var n = parseInt(d.number, 10);
+  if (!n) return "Enter the meeting number.";
+  if (alreadyRecorded(n)) return recordedMessage(n);
+  if (!norm(d.transcript)) return "Paste the transcript or upload a file first.";
+  if (!speakers(d.transcript).length) return "No speakers found. Each line should start with a name and a colon, for example \"Priya: Thanks everyone.\"";
+  return "";
+}
+
+async function analyse(){
+  var d = state.draft;
+  d.errorStep = 1;
+  d.errors = [];
+  var problem = checkInputs();
+  if (problem) { d.errors = [problem]; return render(); }
+ 
+  var n = parseInt(d.number, 10);
+  busy = "Analysing the transcript. This can take a minute...";
+  notice = "";
+  render();
+  var text;
+  try {
+    text = await askAI(buildPrompt(n, d.transcript));
+  } catch (e) {
+    busy = "";
+    d.errors = [e.message || String(e)];
+    render();
+    return;
+  }
+  busy = "";
+  await acceptReply(text, n, d.transcript, 1);
+}
+
+async function loadTranscriptFile(file){
+  if (!file) return;
+  var text;
+  try { text = await file.text(); }
+  catch (e) { toast("That file could not be read."); return; }
+  state.draft.transcript = text;
+  state.draft.errors = [];
+  await save();
+  render();
+  toast("Transcript loaded from " + file.name + ".");
+}
+
+/* ---------- step 2: checking a reply ---------- */
+
+function warningsFor(kind, d, item){
+  var w = [];
+  if (!norm(d.evidence_quote)) w.push("No quote from the transcript.");
+  if (kind === "status") {
+    if (d.current_status === "partially_delivered") w.push("Only part is done. Check the gap in the notes.");
+    if (d.current_status === "unclear") w.push("The transcript does not make this clear.");
+    if (!(item && item.owner) && !d.owner) w.push("No owner is recorded.");
+    if (d.quote_verbatim === false) w.push("The quote was shortened.");
+  } else {
+    if (!d.owner) w.push("No owner is named.");
+    if (d.type === "action" && !d.due_date_text) w.push("No due date is given.");
+    else if (d.due_date_text && dateStatusFor(d.due_date_text) !== "exact") w.push("The due date is not a fixed date yet.");
+  }
+  return w;
+}
+
+// Rejects the whole reply if anything fails. Nothing is saved from a rejected reply.
+function validateReply(raw, transcript){
+  var errors = [], proposals = [];
+  var data;
+  try { data = JSON.parse(extractJson(raw)); }
+  catch (e) {
+    return {ok: false, errors: ["The reply is not complete JSON. Paste the whole reply, from the first { to the last }."], proposals: [], summary: []};
+  }
+  if (!data || typeof data !== "object" || !Array.isArray(data.status_updates) || !Array.isArray(data.new_items)) {
+    return {ok: false, errors: ["The reply is missing the status_updates or new_items list."], proposals: [], summary: []};
+  }
+
+  var t = norm(transcript);
+  function quoteOk(q){ return norm(q) === "" || t.indexOf(norm(q)) !== -1; }
+
+  var seenStatus = {}, seenText = {};
+  state.items.forEach(function(i){ seenText[norm(i.text).toLowerCase()] = true; });
+
+  data.status_updates.forEach(function(s, n){
+    var label = "Update " + (n + 1);
+    if (!s || typeof s.item_id !== "string" || !s.item_id) { errors.push(label + " does not match any item in the record."); return; }
+    var item = findItem(s.item_id);
+    if (!item) { errors.push(label + " does not match any item in the record."); return; }
+    var name = label + " (\"" + itemLabel(s.item_id) + "\")";
+    if (seenStatus[s.item_id]) errors.push(name + " appears more than once in this reply.");
+    seenStatus[s.item_id] = true;
+    if (STATUSES.indexOf(s.current_status) === -1) { errors.push(name + ": unknown status \"" + s.current_status + "\"."); return; }
+    if (s.current_status === "delivered" && !norm(s.evidence_quote)) errors.push(name + " is marked delivered without a quote.");
+    if (!quoteOk(s.evidence_quote)) errors.push(name + ": this quote is not in the transcript: \"" + s.evidence_quote + "\"");
+    if (s.owner && s.owner !== item.owner && !isSpeaker(s.owner, transcript)) {
+      errors.push(name + ": " + s.owner + " is a new owner but does not speak in this transcript.");
+    }
+    s.notes = cleanText(s.notes || "");
+    s.due_date_source = s.due_date_text ? "transcript" : null;
+    proposals.push({kind: "status", item_id: s.item_id, data: s, state: "pending", edited: false, warnings: warningsFor("status", s, item)});
+  });
+
+  data.new_items.forEach(function(x, n){
+    var label = "New item " + (n + 1);
+    if (!x || TYPES.indexOf(x.type) === -1) { errors.push(label + " has an unknown type."); return; }
+    x.text = cleanText(x.text || "");
+    if (!norm(x.text)) { errors.push(label + " has no text."); return; }
+    var key = norm(x.text).toLowerCase();
+    if (seenText[key]) errors.push(label + " already exists in the record or in this reply.");
+    seenText[key] = true;
+    if (!quoteOk(x.evidence_quote)) errors.push(label + ": this quote is not in the transcript: \"" + x.evidence_quote + "\"");
+    if (x.owner && !isSpeaker(x.owner, transcript)) errors.push(label + ": " + x.owner + " does not speak in this transcript.");
+    x.due_date_source = x.due_date_text ? "transcript" : null;
+    proposals.push({kind: "new", data: x, state: "pending", edited: false, warnings: warningsFor("new", x, null)});
+  });
+
+  return {
+    ok: errors.length === 0,
+    errors: errors,
+    proposals: proposals,
+    summary: (Array.isArray(data.summary_for_pm) ? data.summary_for_pm : []).map(cleanText)
+  };
+}
+
+async function acceptReply(text, n, transcript, step){
+  var d = state.draft;
+  d.errorStep = step;
+  if (alreadyRecorded(n)) { d.errors = [recordedMessage(n)]; return render(); }
+  var res = validateReply(text, transcript);
+  if (!res.ok) { d.errors = res.errors; return render(); }
+  if (!res.proposals.length) { d.errors = ["The reply has no changes to review."]; return render(); }
+  if (pendingLeft() && !confirm("You still have changes waiting for review. Replace them with this reply?")) return;
+
+  var meetingDate = d.meetingDate || detectMeetingDate(transcript) || null;
+  snapshot();
+  state.pending = {number: n, label: "Meeting " + n, transcript: transcript, proposals: res.proposals, summary: res.summary};
+  upsertMeeting(n, transcript, "reviewing", meetingDate);
+  logAudit("reply checked", "Meeting " + n + ": " + res.proposals.length + " changes to review");
+  d.reply = "";
+  d.errors = [];
+  d.showManual = false;
+  d.number = "";
+  d.transcript = "";
+  d.meetingDate = "";
+  await save();
+  go("review");
+}
+
+async function checkManualReply(){
+  var d = state.draft;
+  var n = parseInt(d.number, 10);
+  d.errorStep = 2;
+  if (!n) { d.errors = ["Enter the meeting number in step 1."]; return render(); }
+  if (alreadyRecorded(n)) { d.errors = [recordedMessage(n)]; return render(); }
+  if (!norm(d.transcript)) { d.errors = ["Paste the transcript or upload a file in step 1 first, so the quotes can be checked."]; return render(); }
+  if (!norm(d.reply)) { d.errors = ["Paste the AI's reply first."]; return render(); }
+  await acceptReply(d.reply, n, d.transcript, 2);
+}
+
+function showManualPrompt(){
+  var problem = checkInputs();
+  if (problem) { state.draft.errors = [problem]; state.draft.errorStep = 1; return render(); }
+  state.draft.showManual = true;
+  state.draft.errors = [];
+  render();
+}
+
+function copyBox(id, doneMsg){
+  var box = document.getElementById(id);
+  if (!box) return;
+  box.focus();
+  box.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  if (ok) { toast(doneMsg); return; }
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(box.value).then(
+      function(){ toast(doneMsg); },
+      function(){ toast("Press and hold the text, then choose Copy."); });
+  } else {
+    toast("Press and hold the text, then choose Copy.");
+  }
+}
+
+/* ---------- review: approve, change, reject ---------- */
+
+// A status update changes the item. A date that differs from the original becomes a proposed date.
+// A date changed by hand during review replaces the original.
+function applyStatus(d, label){
+  var item = findItem(d.item_id);
+  if (!item) return false;
+  item.history.push({meeting: label, status: d.current_status, quote: d.evidence_quote || "", basis: d.status_basis || "stated"});
+  item.latest_status = d.current_status;
+  item.latest_meeting = label;
+  if (d.owner && (d.owner_manual || !item.owner)) {
+    if (d.owner !== item.owner) {
+      item.owner = d.owner;
+      item.owner_source = d.owner_manual ? "manual" : "transcript";
+    }
+  }
+  if (d.due_date_text) {
+    if (d.due_date_source === "manual") {
+      item.due_date_text = d.due_date_text;
+      item.due_date_source = "manual";
+      item.revised_due_date = null;
+    } else if (!item.due_date_text) {
+      item.due_date_text = d.due_date_text;
+      item.due_date_source = "transcript";
+    } else if (d.due_date_text !== item.due_date_text) {
+      item.revised_due_date = d.due_date_text;
+    }
+  }
+  if (d.notes) item.notes = d.notes;
+  return true;
+}
+
+function applyNew(d, label){
+  state.items.push({
+    id: nextId(), type: d.type, text: d.text, owner: d.owner || null,
+    owner_source: d.owner ? (d.owner_manual ? "manual" : "transcript") : null,
+    first_meeting: label, due_date_text: d.due_date_text || null,
+    due_date_source: d.due_date_text ? (d.due_date_source || "transcript") : null,
+    revised_due_date: null,
+    raised_quote: d.evidence_quote || "",
+    latest_status: "open", latest_meeting: label, notes: "", history: [], audience: "internal"
+  });
+  return true;
+}
+
+function applyProposal(pr, label){
+  return pr.kind === "status" ? applyStatus(pr.data, label) : applyNew(pr.data, label);
+}
+
+function describe(pr){
+  if (pr.kind === "status") return itemLabel(pr.item_id) + " set to " + statusText(pr.data.current_status).toLowerCase();
+  return "new " + pr.data.type + ": " + String(pr.data.text).slice(0, 80);
+}
+
+function ownerView(pr, item){
+  var d = pr.data;
+  if (pr.kind === "status" && item && item.owner && !d.owner_manual) {
+    return {name: item.owner, manual: item.owner_source === "manual"};
+  }
+  return {name: d.owner || null, manual: !!(d.owner && d.owner_manual)};
+}
+
+async function decide(i, action){
+  var p = state.pending;
+  if (!p) return;
+  var pr = p.proposals[i];
+  if (!pr || pr.state !== "pending") return;
+  snapshot();
+  editing = null;
+  if (action === "approve") {
+    if (!applyProposal(pr, p.label)) {
+      undoStack.pop();
+      toast("That item is no longer in the record. Reject it instead.");
+      return;
+    }
+    pr.state = "approved";
+    logAudit("approved", describe(pr));
+  } else {
+    pr.state = "rejected";
+    logAudit("rejected", describe(pr));
+  }
+  await save();
+  render();
+}
+
+async function approveSection(kind){
+  var p = state.pending;
+  if (!p) return;
+  var todo = p.proposals.filter(function(pr){ return pr.state === "pending" && (!kind || pr.kind === kind); });
+  if (!todo.length) { toast("Nothing pending here."); return; }
+  snapshot();
+  var ok = 0, failed = 0;
+  todo.forEach(function(pr){
+    if (applyProposal(pr, p.label)) { pr.state = "approved"; ok++; logAudit("approved", describe(pr)); }
+    else failed++;
+  });
+  editing = null;
+  await save();
+  render();
+  toast(ok + " approved" + (failed ? ", " + failed + " could not be applied" : "") + ".");
+}
+
+function startEdit(i){
+  editing = i;
+  render();
+  var box = document.getElementById("edit-owner");
+  if (box) box.focus();
+}
+
+function cancelEdit(){
+  editing = null;
+  render();
+}
+
+async function saveEdit(i){
+  var p = state.pending;
+  if (!p) return;
+  var pr = p.proposals[i];
+  if (!pr || pr.state !== "pending") return;
+  var d = pr.data;
+  var item = pr.kind === "status" ? findItem(d.item_id) : null;
+
+  var owner = document.getElementById("edit-owner").value.trim() || null;
+  var dueBox = document.getElementById("edit-due");
+  var due = dueBox ? dueBox.value.trim() : "";
+  var previousOwner = ownerView(pr, item).name;
+  var previousDue = pr.kind === "new" ? (d.due_date_text || "") : ((item && (item.revised_due_date || item.due_date_text)) || "");
+
+  snapshot();
+  d.owner = owner;
+  d.owner_manual = owner !== previousOwner;
+
+  if (pr.kind === "new") {
+    var text = document.getElementById("edit-text").value.trim();
+    if (text) d.text = cleanText(text);
+    d.due_date_text = due || null;
+    if (due && due !== previousDue) d.due_date_source = "manual";
+    else if (due) d.due_date_source = d.due_date_source || "transcript";
+    else d.due_date_source = null;
+  } else if (due && due !== previousDue) {
+    d.due_date_text = due;
+    d.due_date_source = "manual";
+  }
+  pr.edited = true;
+
+  pr.warnings = warningsFor(pr.kind, d, item);
+  if (d.owner && !isSpeaker(d.owner, p.transcript || "")) {
+    pr.warnings.push("This owner does not speak in the transcript. Check it before approving.");
+  }
+  logAudit("changed", "Changed " + describe(pr));
+  editing = null;
+  await save();
+  render();
+  toast("Change saved.");
+}
+
+async function finishReview(){
+  var p = state.pending;
+  if (!p) return;
+  snapshot();
+  var approved = p.proposals.filter(function(x){ return x.state === "approved"; }).length;
+  var m = state.meetings.filter(function(x){ return x.number === p.number; })[0];
+  if (m) m.status = "reviewed";
+  logAudit("review finished", p.label + ": " + approved + " approved, " + (p.proposals.length - approved) + " rejected");
+  state.pending = null;
+  editing = null;
+  await save();
+  go("dashboard");
+  toast("Review saved.");
+}
+
+/* ---------- editing an item on the Board ---------- */
+
+function editCardHtml(r){
+  var opts = STATUSES.map(function(s){
+    return '<option value="' + s + '"' + (s === r.latest_status ? ' selected' : '') + '>' + esc(statusText(s)) + '</option>';
+  }).join("");
+  var h = '<div class="panel"><div class="editor">';
+  h += '<div><strong>' + esc(r.text) + '</strong></div>';
+  h += '<label for="de-owner">Owner (leave blank if unknown)</label><input id="de-owner" value="' + esc(r.owner || "") + '" autocomplete="off">';
+  h += '<label for="de-status">Status</label><select id="de-status">' + opts + '</select>';
+  h += '<label for="de-due">Due date, as written (leave blank if unknown)</label><input id="de-due" value="' + esc(r.due_date_text || "") + '">';
+  h += '<div class="row"><button class="btn primary" data-act="save-item" data-id="' + esc(r.id) + '">Save changes</button>';
+  h += '<button class="btn" data-act="cancel-item">Cancel</button></div>';
+  return h + '</div></div>';
+}
+
+async function saveItemEdit(id){
+  var it = findItem(id);
+  if (!it) return;
+  var owner = document.getElementById("de-owner").value.trim() || null;
+  var st = document.getElementById("de-status").value;
+  var due = document.getElementById("de-due").value.trim() || null;
+  snapshot();
+  if (owner !== it.owner) {
+    it.owner = owner;
+    it.owner_source = owner ? "manual" : null;
+  }
+  if (st !== it.latest_status) {
+    it.history.push({meeting: it.latest_meeting, status: st, quote: "", basis: "edited on Board"});
+    it.latest_status = st;
+  }
+  if (due !== it.due_date_text) {
+    it.due_date_text = due;
+    it.due_date_source = due ? "manual" : null;
+    it.revised_due_date = null;
+  }
+  logAudit("edited", itemLabel(id));
+  dashEditId = null;
+  await save();
+  render();
+  toast("Item updated.");
+}
+
+/* ---------- loading and merging records ---------- */
+
+function mergeEntries(parsed){
+  var warnings = [];
+  var sorted = parsed.slice().sort(function(a, b){
+    var ka = num(a.entry.latest_meeting) || num(a.entry.first_meeting);
+    var kb = num(b.entry.latest_meeting) || num(b.entry.first_meeting);
+    if (ka !== kb) return ka - kb;
+    return a.order - b.order;
+  });
+
+  var byId = {}, order = [];
+  sorted.forEach(function(x){
+    var e = x.entry, id = e.id;
+    if (!byId[id]) { byId[id] = {id: id, history: []}; order.push(id); }
+    var m = byId[id];
+    Object.keys(e).forEach(function(k){
+      if (k === "id") return;
+      if (k === "history") {
+        (e.history || []).forEach(function(h){ m.history.push(h); });
+        return;
+      }
+      var v = e[k];
+      if (v === null || v === undefined || v === "") return;
+      if (k === "first_meeting" || k === "raised_quote") {
+        if (m[k] === undefined) m[k] = v;
+        return;
+      }
+      if (k === "text" && m.text && m.text !== v) {
+        warnings.push("An item's text differs between files. The later version is shown.");
+      }
+      m[k] = v;
+    });
+  });
+
+  var out = order.map(function(id){
+    var m = byId[id];
+    var seen = {}, h = [];
+    m.history.forEach(function(x){
+      var key = [x.meeting, x.status, x.quote].join("|");
+      if (!seen[key]) { seen[key] = true; h.push(x); }
+    });
+    h.sort(function(a, b){ return num(a.meeting) - num(b.meeting); });
+    m.history = h;
+    return normaliseItem(m);
+  });
+
+  return {records: out, warnings: warnings};
+}
+
+function mergeMeetings(list){
+  list.forEach(function(m){
+    var found = state.meetings.filter(function(x){ return x.number === m.number; })[0];
+    if (!found) {
+      state.meetings.push({number: m.number, status: m.status || "reviewed", date: m.date || null});
+    } else {
+      if (m.status === "reviewed") found.status = "reviewed";
+      if (m.date && !found.date) found.date = m.date;
+    }
+  });
+  state.meetings.sort(function(a, b){ return a.number - b.number; });
+}
+
+async function loadFiles(){
+  var input = document.getElementById("files");
+  if (!input.files.length) { toast("Choose one or more record files first."); return; }
+  var files = Array.prototype.slice.call(input.files);
+  var parsed = [], report = [], fileMeetings = [];
+
+  state.items.forEach(function(e, i){ parsed.push({entry: e, order: -1000000 + i}); });
+
+  for (var fileIdx = 0; fileIdx < files.length; fileIdx++) {
+    var f = files[fileIdx];
+    var text;
+    try { text = await f.text(); }
+    catch (e) { report.push({name: f.name, ok: false, msg: "could not be read"}); continue; }
+    var data;
+    try { data = JSON.parse(text); }
+    catch (e) { report.push({name: f.name, ok: false, msg: "not valid JSON"}); continue; }
+
+    var entries = null, meetingsIn = [];
+    if (Array.isArray(data)) {
+      entries = data;
+    } else if (data && data.format === "actora-record" && Array.isArray(data.items)) {
+      entries = data.items;
+      meetingsIn = Array.isArray(data.meetings) ? data.meetings : [];
+    }
+    if (!entries) { report.push({name: f.name, ok: false, msg: "not a record file"}); continue; }
+
+    meetingsIn.forEach(function(m){
+      if (m && typeof m.number === "number") fileMeetings.push({number: m.number, status: m.status || "", date: m.date || null});
+    });
+
+    var good = 0, skipped = 0;
+    entries.forEach(function(entry, i){
+      if (entry && /^ITM-\d+$/.test(entry.id || "")) {
+        parsed.push({entry: entry, order: fileIdx * 100000 + i});
+        good++;
+      } else {
+        skipped++;
+      }
+    });
+    var msg = good + " items";
+    if (meetingsIn.length) msg += ", meetings " + meetingsIn.map(function(m){ return m.number; }).join(", ");
+    if (skipped) msg += ", " + skipped + " skipped (not in the record format)";
+    report.push({name: f.name, ok: good > 0, msg: msg});
+  }
+
+  var counts = {};
+  parsed.forEach(function(x){ counts[x.entry.id] = (counts[x.entry.id] || 0) + 1; });
+  var multi = Object.keys(counts).filter(function(k){ return counts[k] > 1; }).length;
+  var result = mergeEntries(parsed);
+
+  if (!result.records.length) {
+    lastLoad = {report: report, warnings: ["No items were found in the files you chose."], total: 0, multi: 0};
+    return render();
+  }
+
+  snapshot();
+  state.items = result.records;
+  mergeMeetings(fileMeetings);
+  lastLoad = {report: report, warnings: result.warnings, total: state.items.length, multi: multi};
+  logAudit("records loaded", state.items.length + " items and " + fileMeetings.length + " meetings after merge");
+  await save();
+  render();
+  toast("Loaded " + state.items.length + " items.");
+}
+
+function downloadRecord(){
+  if (!state.items.length) { toast("There is nothing to download yet."); return; }
+  var sorted = state.items.slice().sort(function(a, b){ return num(a.id) - num(b.id); });
+  var payload = {
+    format: "actora-record",
+    version: 3,
+    saved: new Date().toISOString(),
+    meetings: state.meetings.map(function(m){ return {number: m.number, status: m.status || "", date: m.date || null}; }),
+    items: sorted
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "actora_record.json";
+  link.click();
+}
+
+async function startAgain(){
+  if (!confirm("Delete all items and meetings on this computer? Download the record first if you want to keep it. Your settings are kept.")) return;
+  undoStack = [];
+  state.items = [];
+  state.meetings = [];
+  state.pending = null;
+  state.audit = [];
+  state.draft = defaults().draft;
+  lastLoad = null;
+  editing = null;
+  dashEditId = null;
+  await save();
+  go("add");
+  toast("Record deleted.");
+}
+
+// Saves the access password, project name and every audience's To and CC lists.
+async function saveSettings(){
+  state.settings.accessPassword = document.getElementById("accessPassword").value.trim();
+  state.settings.projectName = document.getElementById("projectName").value.trim();
+  AUDIENCES.forEach(function(aud){
+    state.settings.recipients[aud].to = parseList(document.getElementById("rec-" + aud + "-to").value);
+    state.settings.recipients[aud].cc = parseList(document.getElementById("rec-" + aud + "-cc").value);
+  });
+  await save();
+  notice = "";
+  render();
+  toast("Settings saved on this computer.");
+}
+
+async function toggleAudience(id){
+  var it = findItem(id);
+  if (!it) return;
+  it.audience = isClientSafe(it) ? "internal" : "client_safe";
+  logAudit("audience", (isClientSafe(it) ? "Shown to client: " : "Internal only: ") + itemLabel(id));
+  await save();
+  render();
+  toast(isClientSafe(it) ? "Shown to client." : "Kept internal.");
+}
+
+async function shareOpenWithClient(){
+  var n = 0;
+  state.items.forEach(function(r){
+    if (isOpen(r) && !isClientSafe(r)) { r.audience = "client_safe"; n++; }
+  });
+  if (!n) { toast("All open items are already shared."); return; }
+  logAudit("audience", n + " open items shared with the client");
+  await save();
+  render();
+  toast(n + " open items shared with the client.");
+}
+
+/* ---------- email digests (one per audience) ---------- */
+
+function digestText(aud){
+  var name = state.settings.projectName || "Project";
+  var lines = [];
+  if (aud === "client") {
+    var safe = state.items.filter(isClientSafe);
+    var closedSafe = safe.filter(isClosed), openSafe = safe.filter(isOpen);
+    lines.push("Project update: " + name);
+    lines.push("");
+    lines.push("Completed: " + closedSafe.length + " of " + safe.length + " items shared with you.");
+    lines.push("");
+    lines.push("Decisions needed from you:");
+    var dec = openSafe.filter(isDecision);
+    if (!dec.length) lines.push("- None");
+    dec.forEach(function(r){ lines.push("- " + r.text); });
+    lines.push("");
+    lines.push("Next steps:");
+    var acts = openSafe.filter(isAction);
+    if (!acts.length) lines.push("- None");
+    acts.forEach(function(r){ lines.push("- " + r.text + (effectiveDue(r) ? " (due " + effectiveDue(r) + ")" : "")); });
+    lines.push("");
+    lines.push("Dependencies on the client:");
+    var deps = openSafe.filter(function(r){ return r.type === "dependency"; });
+    if (!deps.length) lines.push("- None");
+    deps.forEach(function(r){ lines.push("- " + r.text); });
+    lines.push("");
+    lines.push("Completed items:");
+    if (!closedSafe.length) lines.push("- None yet");
+    closedSafe.forEach(function(r){ lines.push("- " + r.text); });
+    return lines.join("\n");
+  }
+  if (aud === "steerco") {
+    var open = state.items.filter(isOpen), closed = state.items.filter(isClosed);
+    var risks = open.filter(isRisk), decisions = open.filter(isDecision);
+    var unknown = open.filter(function(r){ return !r.owner; });
+    lines.push("SteerCo summary: " + name);
+    lines.push("");
+    lines.push("Items open: " + open.length + ". Items closed: " + closed.length + ".");
+    lines.push("Open items with an unknown owner: " + unknown.length + ".");
+    lines.push("Delayed items: " + open.filter(isDelayed).length + ".");
+    lines.push("");
+    lines.push("Significant risks and blockers:");
+    if (!risks.length) lines.push("- None");
+    risks.forEach(function(r){ lines.push("- " + r.text); });
+    lines.push("");
+    lines.push("Decisions needed:");
+    if (!decisions.length) lines.push("- None");
+    decisions.forEach(function(r){ lines.push("- " + r.text); });
+    return lines.join("\n");
+  }
+  var openT = state.items.filter(isOpen);
+  var actsT = openT.filter(isAction);
+  lines.push("Actora follow-up: " + name);
+  lines.push("");
+  lines.push("Open actions, by owner:");
+  if (!actsT.length) {
+    lines.push("- None");
+  } else {
+    var groups = {};
+    actsT.forEach(function(a){
+      var k = a.owner || UNKNOWN_OWNER;
+      (groups[k] = groups[k] || []).push(a);
+    });
+    var keys = Object.keys(groups).sort(function(a, b){
+      if (a === UNKNOWN_OWNER) return 1;
+      if (b === UNKNOWN_OWNER) return -1;
+      return a.localeCompare(b);
+    });
+    keys.forEach(function(k){
+      lines.push(k + ":");
+      groups[k].forEach(function(a){
+        lines.push("- " + a.text + (effectiveDue(a) ? " (due " + effectiveDue(a) + ")" : "") + (isDelayed(a) ? " DELAYED" : ""));
+      });
+    });
+  }
+  lines.push("");
+  lines.push("Items with no owner:");
+  var noOwner = openT.filter(function(r){ return !r.owner; });
+  if (!noOwner.length) lines.push("- None");
+  noOwner.forEach(function(r){ lines.push("- " + r.text + " (" + capType(r.type) + ")"); });
+  lines.push("");
+  lines.push("Please check the items above that are yours, and reply with any updates or corrections.");
+  return lines.join("\n");
+}
+
+function digestParts(aud){
+  var rec = state.settings.recipients[aud];
+  var to = addressesFrom(rec.to);
+  var cc = addressesFrom(rec.cc);
+  if (!to.length) {
+    toast("Add at least one To address for the " + AUD_LABEL[aud] + " email in Settings.");
+    return null;
+  }
+  var body = digestText(aud);
+  if (body.length > DIGEST_MAX) {
+    toast("This digest is too long for a link. Use Copy update and paste it into your email.");
+    return null;
+  }
+  var subject = "Actora " + AUD_LABEL[aud] + " update: " + (state.settings.projectName || "project");
+  return {to: to.join(","), cc: cc.join(","), subject: subject, body: body};
+}
+
+function openDigest(kind, aud){
+  var p = digestParts(aud);
+  if (!p) return;
+  var url;
+  if (kind === "gmail") {
+    url = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(p.to) +
+          (p.cc ? "&cc=" + encodeURIComponent(p.cc) : "") +
+          "&su=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+    window.open(url, "_blank");
+    return;
+  }
+  if (kind === "outlook") {
+    url = "https://outlook.live.com/mail/0/deeplink/compose?to=" + encodeURIComponent(p.to) +
+          (p.cc ? "&cc=" + encodeURIComponent(p.cc) : "") +
+          "&subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+    window.open(url, "_blank");
+    return;
+  }
+  var a = document.createElement("a");
+  a.href = "mailto:" + p.to + "?" + (p.cc ? "cc=" + encodeURIComponent(p.cc) + "&" : "") +
+           "subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+  a.click();
+}
+
+function digestPanel(aud){
+  var rec = state.settings.recipients[aud];
+  var body = digestText(aud);
+  var toLine = rec.to.length ? esc(rec.to.join(", ")) : '<span class="warn">none set</span>';
+  var ccLine = rec.cc.length ? esc(rec.cc.join(", ")) : 'none';
+  var h = '<details><summary>Email the ' + esc(AUD_LABEL[aud]) + ' update</summary>';
+  h += '<p class="meta">To: ' + toLine + '</p>';
+  h += '<p class="meta">CC: ' + ccLine + '</p>';
+  h += '<p class="meta">Change these in Settings. A draft opens with the recipients and the update filled in. You check it and press send.</p>';
+  if (body.length > DIGEST_MAX) h += '<div class="note">This update is long. Use Copy update and paste it into your email.</div>';
+  h += '<div class="row">';
+  h += '<button class="btn primary" data-act="digest-gmail" data-aud="' + aud + '">Open in Gmail</button>';
+  h += '<button class="btn primary" data-act="digest-outlook" data-aud="' + aud + '">Open in Outlook</button>';
+  h += '<button class="btn" data-act="digest-mailto" data-aud="' + aud + '">Default mail app</button>';
+  h += '</div>';
+  h += '<textarea id="digestBox" readonly rows="8">' + esc(body) + '</textarea>';
+  h += '<button class="btn" data-act="digest-copy">Copy update</button>';
+  return h + '</details>';
+}
+
+/* ---------- screens: Add meeting ---------- */
+
+function errorBox(list, title){
+  return '<div class="err"><strong>' + esc(title) + '</strong>' +
+    list.map(function(e){ return '<div style="margin-top:6px">' + esc(e) + '</div>'; }).join("") + '</div>';
+}
+
+function renderAdd(){
+  var d = state.draft;
+  if (!d.number) d.number = nextMeetingNumber();
+  var h = '<div class="panel"><h2>1. Add the transcript</h2>';
+  h += '<label>Meeting number</label><input type="number" min="1" data-draft="number" value="' + esc(d.number) + '">';
+  h += '<label>Meeting date (used for DELAYED checks; leave blank to read it from the transcript)</label>';
+  h += '<input type="date" data-draft="meetingDate" value="' + esc(d.meetingDate || "") + '">';
+  h += '<label>Option A: paste the transcript (each line starts with the speaker\'s name and a colon)</label>';
+  h += '<textarea data-draft="transcript" placeholder="Paste the meeting transcript here">' + esc(d.transcript) + '</textarea>';
+  h += '<label>Option B: upload a transcript file (.txt or .md)</label>';
+  h += '<input type="file" id="transcriptFile" accept=".txt,.md,text/plain,text/markdown">';
+  h += '<button class="btn primary" data-act="analyse"' + (busy ? ' disabled' : '') + '>Analyse transcript</button>';
+  h += '<button class="btn" data-act="manual">Manual option</button>';
+  if (d.errors.length && d.errorStep === 1) h += errorBox(d.errors, "Please fix this:");
+  if (d.showManual) {
+    h += '<h3>Manual option: copy this into any AI chat</h3>';
+    h += '<textarea id="promptBox" readonly rows="6">' + esc(buildPrompt(parseInt(d.number, 10) || 0, d.transcript)) + '</textarea>';
+    h += '<button class="btn" data-act="copy">Copy prompt</button>';
+  }
+  h += '</div>';
+
+  if (d.showManual) {
+    h += '<div class="panel"><h2>2. Paste the AI\'s reply (manual option)</h2>';
+    h += '<textarea data-draft="reply" placeholder="Paste the whole reply from the AI chat here">' + esc(d.reply) + '</textarea>';
+    h += '<button class="btn primary" data-act="check">Check reply</button>';
+    if (d.errors.length && d.errorStep === 2) h += errorBox(d.errors, "Not saved. Please fix this:");
+    h += '</div>';
+  }
+  return h;
+}
+
+/* ---------- screens: Review ---------- */
+
+function editorHtml(pr, i, item){
+  var d = pr.data;
+  var ov = ownerView(pr, item);
+  var h = '<div class="editor">';
+  if (pr.kind === "new") {
+    h += '<label for="edit-text">Item</label><input id="edit-text" value="' + esc(d.text) + '">';
+  }
+  h += '<label for="edit-owner">Owner (leave blank if unknown)</label><input id="edit-owner" value="' + esc(ov.name || "") + '" autocomplete="off">';
+  var dueValue = pr.kind === "new" ? (d.due_date_text || "") : (d.due_date_text || (item && item.due_date_text) || "");
+  var dueLabel = pr.kind === "new" ? "Due date, as written (leave blank if unknown)" : "Due date (leave blank to keep the current date)";
+  h += '<label for="edit-due">' + esc(dueLabel) + '</label><input id="edit-due" value="' + esc(dueValue) + '">';
+  h += '<div class="row"><button class="btn primary" data-act="save-edit" data-i="' + i + '">Save change</button>';
+  h += '<button class="btn" data-act="cancel-edit">Cancel</button></div>';
+  return h + '</div>';
+}
+
+function proposalCard(pr, i){
+  var d = pr.data;
+  var pending = pr.state === "pending";
+  var item = pr.kind === "status" ? findItem(d.item_id) : null;
+  var label = state.pending ? state.pending.label : "";
+  var title = item ? item.text : d.text;
+  var h = '<div class="panel' + (pending ? '' : ' decided') + '"><div class="row">';
+  if (pr.kind === "status") {
+    if (item) h += '<span class="tag t-raise">Raised in ' + esc(item.first_meeting || "earlier") + '</span>';
+    h += '<span class="tag t-plain">Update from ' + esc(label) + '</span>';
+    h += '<span class="tag ' + statusClass(d.current_status) + '">Now: ' + esc(statusText(d.current_status)) + '</span>';
+  } else {
+    h += '<span class="tag t-plain">New ' + esc(capType(d.type)) + '</span>';
+    h += '<span class="tag t-raise">Raised in ' + esc(label) + '</span>';
+  }
+  if (pr.state === "approved") h += '<span class="tag t-closed">Approved</span>';
+  if (pr.state === "rejected") h += '<span class="tag t-plain">Rejected</span>';
+  h += '</div>';
+
+  if (pending && editing === i) return h + editorHtml(pr, i, item) + '</div>';
+
+  h += '<div><strong>' + esc(title) + '</strong></div>';
+  var ov = ownerView(pr, item);
+  var ownerText = ov.name
+    ? esc(ov.name) + (ov.manual ? ' (manually updated)' : '')
+    : '<span class="warn">unknown</span>';
+  var dueLine;
+  if (pr.kind === "status") {
+    if (d.due_date_text && item && d.due_date_text !== item.due_date_text) dueLine = 'Proposed due: ' + esc(d.due_date_text);
+    else dueLine = dueTag(item || d);
+  } else {
+    dueLine = dueTag(d);
+  }
+  h += '<div class="meta">Owner: ' + ownerText + ' · ' + dueLine + '</div>';
+  if (d.notes) h += '<div class="meta">' + esc(d.notes) + '</div>';
+  if (pending) pr.warnings.forEach(function(w){ h += '<div class="warn">' + esc(w) + '</div>'; });
+  h += '<div class="quote">' + (d.evidence_quote ? '"' + esc(d.evidence_quote) + '"' : 'No quote') + '</div>';
+  if (pending) {
+    h += '<div class="row">';
+    h += '<button class="btn primary" data-act="approve" data-i="' + i + '">Approve</button>';
+    h += '<button class="btn" data-act="change" data-i="' + i + '">Change</button>';
+    h += '<button class="btn danger" data-act="reject" data-i="' + i + '">Reject</button>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+
+function renderReview(){
+  var p = state.pending;
+  if (!p) return '<div class="panel empty">Nothing to review yet. Analyse a transcript on the Add meeting screen.</div>';
+  var total = p.proposals.length, left = pendingLeft();
+  var h = '<div class="reviewbar">';
+  h += '<h2 style="margin:4px 0">' + esc(p.label) + ': check each change</h2>';
+  h += '<div class="progress">' + (total - left) + ' of ' + total + ' done</div>';
+  h += '<div class="row">';
+  if (left) h += '<button class="btn primary" data-section="">Approve all pending (' + left + ')</button>';
+  h += '<button class="btn" data-act="undo"' + (undoStack.length ? '' : ' disabled') + '>Undo last step</button>';
+  if (left === 0) h += '<button class="btn primary" data-act="finish">Finish review</button>';
+  h += '</div></div>';
+  if (p.summary.length) {
+    h += '<details><summary>Summary for the PM</summary>';
+    p.summary.forEach(function(s){ h += '<p class="meta">' + esc(s) + '</p>'; });
+    h += '</details>';
+  }
+  ["status", "new"].forEach(function(kind){
+    var list = [];
+    p.proposals.forEach(function(pr, i){ if (pr.kind === kind) list.push({pr: pr, i: i}); });
+    if (!list.length) return;
+    var pend = list.filter(function(x){ return x.pr.state === "pending"; }).length;
+    h += '<h2>' + (kind === "status" ? "Updates to existing items" : "New items") + ' <small>(' + pend + ' pending)</small></h2>';
+    if (pend) h += '<button class="btn" data-section="' + kind + '">Approve all ' + (kind === "status" ? "updates" : "new items") + '</button>';
+    list.forEach(function(x){ h += proposalCard(x.pr, x.i); });
+  });
+  return h;
+}
+
+/* ---------- screens: Dashboard ---------- */
+
+function list(items, emptyText, cardFn){
+  if (!items.length) return '<p class="meta">' + esc(emptyText) + '</p>';
+  return items.map(cardFn || card).join("");
+}
+
+function card(r){
+  if (dashEditId === r.id) return editCardHtml(r);
+  var closed = isClosed(r);
+  var h = '<div class="panel"><div class="row">';
+  if (closed) h += '<span class="tag t-closed">Closed in Meeting ' + closedAt(r) + '</span>';
+  else h += '<span class="tag ' + statusClass(r.latest_status) + '">' + esc(statusText(r.latest_status)) + ' in ' + esc(r.latest_meeting) + '</span>';
+  if (isDelayed(r)) h += '<span class="tag t-red">DELAYED</span>';
+  h += '<span class="tag t-raise">Raised in ' + esc(r.first_meeting) + '</span>';
+  if (isClientSafe(r)) h += '<span class="tag t-client">Client-safe</span>';
+  h += '</div>';
+  h += '<div><strong>' + esc(r.text) + '</strong></div>';
+  h += '<div class="meta">' + esc(capType(r.type)) + ' · Owner: ' + ownerTag(r) + ' · ' + dueTag(r) + '</div>';
+  var miss = missingFields(r);
+  if (miss.length) h += '<div class="warn">Missing: ' + esc(miss.join(" and ")) + '</div>';
+  if (r.raised_quote) h += '<div class="quote">Raised: "' + esc(r.raised_quote) + '"</div>';
+  if (r.notes) h += '<div class="meta">' + esc(r.notes) + '</div>';
+  if (r.history.length) {
+    h += '<details><summary>History (' + r.history.length + ')</summary>';
+    r.history.forEach(function(x){
+      h += '<div class="meta">' + esc(x.meeting) + ': ' + esc(statusText(x.status));
+      if (x.quote) h += ' — "' + esc(x.quote) + '"';
+      h += '</div>';
+    });
+    h += '</details>';
+  }
+  h += '<div class="row">';
+  h += '<button class="btn" data-act="edit-item" data-id="' + esc(r.id) + '">Edit</button>';
+  h += '<button class="btn" data-act="audience" data-id="' + esc(r.id) + '">' +
+       (isClientSafe(r) ? 'Make internal only' : 'Show to client') + '</button>';
+  h += '</div>';
+  return h + '</div>';
+}
+
+function clientCard(r){
+  var h = '<div class="panel"><div class="row">';
+  if (isClosed(r)) h += '<span class="tag t-closed">Completed</span>';
+  else h += '<span class="tag t-open">In progress</span>';
+  h += '</div><div><strong>' + esc(r.text) + '</strong></div>';
+  h += '<div class="meta">Owner: ' + ownerTag(r) + ' · ' + dueTag(r) + '</div>';
+  return h + '</div>';
+}
+
+function steerCard(r){
+  var h = '<div class="panel"><div class="row">';
+  if (isClosed(r)) h += '<span class="tag t-closed">Closed in Meeting ' + closedAt(r) + '</span>';
+  else h += '<span class="tag ' + statusClass(r.latest_status) + '">' + esc(statusText(r.latest_status)) + '</span>';
+  if (isDelayed(r)) h += '<span class="tag t-red">DELAYED</span>';
+  h += '<span class="tag t-plain">' + esc(capType(r.type)) + '</span></div>';
+  h += '<div><strong>' + esc(r.text) + '</strong></div>';
+  h += '<div class="meta">Owner: ' + ownerTag(r) + ' · ' + dueTag(r) + '</div>';
+  return h + '</div>';
+}
+
+function clientHtml(){
+  var anySafe = state.items.some(isClientSafe);
+  var safe = scopeItems().filter(isClientSafe);
+  if (!safe.length) {
+    if (!anySafe) {
+      var openCount = state.items.filter(isOpen).length;
+      var h = '<div class="note">No items are marked for the client yet.</div>';
+      if (openCount) {
+        h += '<button class="btn primary" data-act="share-open">Share all open items with the client</button>';
+        h += '<p class="meta">You can still switch individual items off in Team view.</p>';
+      } else {
+        h += '<p class="meta">Mark items in Team view with "Show to client".</p>';
+      }
+      return h;
+    }
+    return '<div class="note">No client items match the search. Clear the search box to see all client items.</div>';
+  }
+  var closed = safe.filter(isClosed), open = safe.filter(isOpen);
+  var out = '<div class="stats"><div class="stat"><b>' + closed.length + ' of ' + safe.length + '</b><span>items completed</span></div>';
+  out += '<div class="stat"><b>' + open.length + '</b><span>items in progress</span></div></div>';
+  out += '<h2>Decisions needed from you</h2>' + list(open.filter(isDecision), "No decisions are waiting on the client.", clientCard);
+  out += '<h2>Next steps</h2>' + list(open.filter(isAction), "No next steps are open.", clientCard);
+  out += '<h2>Dependencies on the client</h2>' + list(open.filter(function(r){ return r.type === "dependency"; }), "No client dependencies are open.", clientCard);
+  out += '<h2>Completed</h2>' + list(closed, "Nothing completed yet.", clientCard);
+  return out;
+}
+
+function steerHtml(){
+  var openAll = scopeItems().filter(isOpen), closedAll = scopeItems().filter(isClosed);
+  var risks = openAll.filter(isRisk);
+  var decisions = openAll.filter(isDecision);
+  var noOwner = openAll.filter(function(r){ return !r.owner; });
+  var h = '<div class="stats">';
+  h += '<div class="stat"><b>' + openAll.length + '</b><span>items open</span></div>';
+  h += '<div class="stat"><b>' + closedAll.length + '</b><span>items closed</span></div>';
+  h += '<div class="stat"><b>' + risks.length + '</b><span>open risks and blockers</span></div>';
+  h += '<div class="stat"><b>' + openAll.filter(isDelayed).length + '</b><span>delayed items</span></div>';
+  h += '</div>';
+  if (noOwner.length) h += '<div class="warn">' + noOwner.length + ' open item(s) have an unknown owner.</div>';
+  h += '<h2>Significant risks and blockers</h2>' + list(risks, "No open risks or blockers.", steerCard);
+  h += '<h2>Decisions needed</h2>' + list(decisions, "No decisions are waiting.", steerCard);
+  return h;
+}
+
+function groupedByOwner(items){
+  if (!items.length) return '<p class="meta">No open items.</p>';
+  var groups = {};
+  items.forEach(function(r){
+    var k = r.owner || UNKNOWN_OWNER;
+    (groups[k] = groups[k] || []).push(r);
+  });
+  var keys = Object.keys(groups).sort(function(a, b){
+    if (a === UNKNOWN_OWNER) return 1;
+    if (b === UNKNOWN_OWNER) return -1;
+    return a.localeCompare(b);
+  });
+  return keys.map(function(k){
+    return '<h3>' + esc(k) + ' (' + groups[k].length + ')</h3>' + groups[k].map(card).join("");
+  }).join("");
+}
+
+function statusOrderedHtml(){
+  var hits = scopeItems();
+  var incomplete = hits.filter(isIncomplete);
+  var complete = hits.filter(function(r){ return isOpen(r) && !isIncomplete(r); });
+  var closed = hits.filter(isClosed);
+  return '<h3>Incomplete or unclear (' + incomplete.length + ')</h3>' + list(incomplete, "Nothing is incomplete.") +
+         '<h3>Open and complete (' + complete.length + ')</h3>' + list(complete, "No open complete items.") +
+         '<h3>Completed (' + closed.length + ')</h3>' + list(closed, "No completed items.");
+}
+
+var TABS = [
+  {key: "actions", label: "Actions (open)",
+    items: function(){ return scopeItems().filter(isOpen); },
+    render: function(){ return groupedByOwner(scopeItems().filter(isOpen)); }},
+  {key: "status", label: "Status updates",
+    items: function(){ return scopeItems(); },
+    render: statusOrderedHtml},
+  {key: "closed", label: "Closed items",
+    items: function(){ return scopeItems().filter(isClosed); },
+    render: function(){ return list(scopeItems().filter(isClosed), "No closed items."); }},
+  {key: "risks", label: "Risks, issues, blockers and assumptions",
+    items: function(){ return scopeItems().filter(isRisk); },
+    render: function(){ return list(scopeItems().filter(isRisk), "Nothing recorded."); }},
+  {key: "decisions", label: "Decisions and changes",
+    items: function(){ return scopeItems().filter(isDecision); },
+    render: function(){ return list(scopeItems().filter(isDecision), "Nothing recorded."); }},
+  {key: "missing", label: "Missing details",
+    items: function(){ return scopeItems().filter(function(r){ return missingFields(r).length > 0; }); },
+    render: function(){
+      return list(scopeItems().filter(function(r){ return missingFields(r).length > 0; }),
+        "Every open item has an owner and, where needed, a fixed due date.");
+    }}
+];
+
+function visibleTabs(){
+  if (!norm(dashSearch)) return TABS;
+  return TABS.filter(function(t){ return t.items().length > 0; });
+}
+
+function countText(obj){
+  return Object.keys(obj).sort(function(a, b){ return obj[b] - obj[a] || a.localeCompare(b); })
+    .map(function(k){ return k + " (" + obj[k] + ")"; }).join(", ");
+}
+
+function searchSummaryHtml(hits){
+  if (!norm(dashSearch) || !hits.length) return "";
+  var openN = hits.filter(isOpen).length, closedN = hits.length - openN;
+  var incomplete = hits.filter(isIncomplete).length;
+  var delayed = hits.filter(isDelayed).length;
+  var owners = {}, types = {}, meetings = {};
+  hits.forEach(function(r){
+    var o = r.owner || UNKNOWN_OWNER; owners[o] = (owners[o] || 0) + 1;
+    var t = capType(r.type); types[t] = (types[t] || 0) + 1;
+    [num(r.first_meeting), num(r.latest_meeting)].forEach(function(n){ if (n) meetings[n] = true; });
+  });
+  var lines = [];
+  lines.push("Found " + hits.length + " item(s): " + openN + " open, " + closedN + " closed.");
+  if (incomplete) lines.push(incomplete + " need attention (missing owner or unclear due date).");
+  if (delayed) lines.push(delayed + " marked DELAYED (due before the latest meeting).");
+  lines.push("Owners: " + countText(owners) + ".");
+  lines.push("Types: " + countText(types) + ".");
+  lines.push("Raised in: " + Object.keys(meetings).map(Number).sort(function(a, b){ return a - b; }).map(function(n){ return "Meeting " + n; }).join(", ") + ".");
+  return '<div class="panel"><h3>Summary for this search</h3>' +
+    lines.map(function(l){ return '<div class="meta">' + esc(l) + '</div>'; }).join("") + '</div>';
+}
+
+function searchResultsHtml(){
+  var hits = scopeItems();
+  var groups = {actions: [], risks: [], decisions: [], other: [], closed: []};
+  hits.forEach(function(r){
+    if (isClosed(r)) groups.closed.push(r);
+    else if (isAction(r)) groups.actions.push(r);
+    else if (isRisk(r)) groups.risks.push(r);
+    else if (isDecision(r)) groups.decisions.push(r);
+    else groups.other.push(r);
+  });
+  var h = '<h2>Results for "' + esc(dashSearch) + '" (' + hits.length + ')</h2>';
+  if (groups.actions.length) h += '<h3>Open actions (' + groups.actions.length + ')</h3>' + list(groups.actions, "");
+  if (groups.risks.length) h += '<h3>Risks, issues, blockers and assumptions (' + groups.risks.length + ')</h3>' + list(groups.risks, "");
+  if (groups.decisions.length) h += '<h3>Decisions and changes (' + groups.decisions.length + ')</h3>' + list(groups.decisions, "");
+  if (groups.other.length) h += '<h3>Other open items (' + groups.other.length + ')</h3>' + list(groups.other, "");
+  if (groups.closed.length) h += '<h3>Closed (' + groups.closed.length + ')</h3>' + list(groups.closed, "");
+  return h;
+}
+
+function detailHtml(){
+  var visible = visibleTabs();
+  var tabShown = activeTab && visible.some(function(t){ return t.key === activeTab; });
+  if (!tabShown) {
+    if (norm(dashSearch)) {
+      if (!scopeItems().length) return '<p class="meta">No items match "' + esc(dashSearch) + '".</p>';
+      return searchResultsHtml();
+    }
+    return '<p class="meta">Tap a category above to see its details.</p>';
+  }
+  var tab = TABS.filter(function(t){ return t.key === activeTab; })[0];
+  return '<h2>' + esc(tab.label) + '</h2>' + tab.render();
+}
+
+function warningsHtml(){
+  var seen = meetingsSeen();
+  var out = "";
+  var max = seen.length ? seen[seen.length - 1] : 0;
+  for (var n = 1; n <= max; n++) {
+    if (seen.indexOf(n) === -1) {
+      out += '<div class="note">Nothing in the record mentions Meeting ' + n + '. Check that its file was loaded.</div>';
+    }
+  }
+  return out;
+}
+
+function timelineHtml(){
+  var meetings = meetingsSeen();
+  if (!meetings.length) return '<p class="meta">No meetings yet.</p>';
+  var max = meetings[meetings.length - 1];
+  var h = '<div class="scroll"><table><tr><th>Meeting</th><th>Raised</th><th>Closed</th><th>Open at end</th></tr>';
+  for (var n = 1; n <= max; n++) {
+    (function(n){
+      var raised = state.items.filter(function(r){ return num(r.first_meeting) === n; }).length;
+      var closed = state.items.filter(function(r){ return closedAt(r) === n; }).length;
+      var open = state.items.filter(function(r){
+        if (num(r.first_meeting) > n) return false;
+        var c = closedAt(r);
+        return c === null || c > n;
+      }).length;
+      h += '<tr><td>Meeting ' + n + '</td><td>' + raised + '</td><td>' + closed + '</td><td>' + open + '</td></tr>';
+    })(n);
+  }
+  h += '</table></div>';
+  h += '<p class="meta">Raised: first recorded in that meeting. Closed: first closed in that meeting. Open at end: raised so far and not yet closed.</p>';
+  return h;
+}
+
+function dashBodyHtml(){
+  if (dashView === "client") return clientHtml();
+  if (dashView === "steerco") return steerHtml();
+  var shown = scopeItems().length;
+  var h = '<div class="meta">' + (dashSearch ? shown + ' of ' + state.items.length : state.items.length) + ' items' +
+          (dashSearch ? ' match your search' : '') + '. Meetings in the record: ' + esc(meetingsSeen().join(", ")) + '.</div>';
+  if (dashSearch) h += searchSummaryHtml(scopeItems());
+  h += warningsHtml();
+  h += '<div class="tabs">' + visibleTabs().map(function(t){
+    return '<button class="btn' + (activeTab === t.key ? ' active' : '') + '" data-tab="' + t.key + '">' +
+      esc(t.label) + ' (' + t.items().length + ')</button>';
+  }).join("") + '</div>';
+  h += '<div>' + detailHtml() + '</div>';
+  h += '<h2>Timeline</h2>' + timelineHtml();
+  return h;
+}
+
+function searchHtml(){
+  return '<div class="searchbox"><label for="dashSearch">Search</label>' +
+    '<div class="searchwrap">' +
+    '<input id="dashSearch" type="search" placeholder="Search text, owner, meeting, date, status or type" value="' + esc(dashSearch) + '" autocomplete="off">' +
+    '<button class="clearx" data-act="clear-search" aria-label="Clear search">×</button>' +
+    '</div></div>';
+}
+
+function renderDashboard(){
+  if (!state.items.length) {
+    return '<div class="panel empty">The record is empty. Analyse a transcript on the Add meeting screen, or load saved records in Settings.</div>';
+  }
+  var h = '<div class="tabs">' + VIEWS.map(function(v){
+    return '<button class="btn' + (dashView === v.key ? ' active' : '') + '" data-view="' + v.key + '">' + esc(v.label) + '</button>';
+  }).join("") + '</div>';
+  h += digestPanel(dashView);
+  h += searchHtml();
+  h += '<div id="dashBody">' + dashBodyHtml() + '</div>';
+  return h;
+}
+
+function refreshDashBody(){
+  var el = document.getElementById("dashBody");
+  if (el) el.innerHTML = dashBodyHtml();
+}
+
+function clearSearch(){
+  dashSearch = "";
+  var box = document.getElementById("dashSearch");
+  if (box) box.value = "";
+  refreshDashBody();
+}
+
+/* ---------- screens: Settings ---------- */
+
+function recipientsBlock(aud){
+  var r = state.settings.recipients[aud];
+  var h = '<div class="panel"><h3>' + esc(AUD_LABEL[aud]) + ' email</h3>';
+  h += '<p class="meta">' + esc(AUD_HELP[aud]) + '</p>';
+  h += '<label for="rec-' + aud + '-to">To (separate addresses with commas)</label>';
+  h += '<textarea id="rec-' + aud + '-to" style="min-height:60px">' + esc(r.to.join(", ")) + '</textarea>';
+  h += '<label for="rec-' + aud + '-cc">CC (optional, separate with commas)</label>';
+  h += '<textarea id="rec-' + aud + '-cc" style="min-height:60px">' + esc(r.cc.join(", ")) + '</textarea>';
+  h += '<p class="meta">To add someone, type their address after a comma. To remove someone, delete their address.</p>';
+  return h + '</div>';
+}
+
+function renderSettings(){
+  var h = '<h2>Settings</h2>';
+  h += '<div class="panel"><h3>Access password</h3>';
+  h += '<p class="meta">The AI runs on the Actora server, so no OpenRouter key is needed here. Enter the access password you were given. It is saved only on this computer.</p>';
+  h += '<label for="accessPassword">Access password</label><input type="password" id="accessPassword" value="' + esc(state.settings.accessPassword) + '" autocomplete="off">';
+  h += '<h3>Project</h3>';
+  h += '<label for="projectName">Project name (used in the email subject and text)</label><input id="projectName" value="' + esc(state.settings.projectName) + '">';
+  h += '</div>';
+
+  h += '<h2>Email recipients</h2>';
+  AUDIENCES.forEach(function(aud){ h += recipientsBlock(aud); });
+  h += '<button class="btn primary" data-act="saveSettings">Save settings and recipients</button>';
+
+  h += '<div class="panel"><h3>Load saved records</h3>';
+  h += '<p class="meta">Select your saved record file and any update files together (click the first, hold Ctrl, then click the others). They are merged into this computer\'s record. Later meetings override earlier ones.</p>';
+  h += '<input type="file" id="files" accept=".json,application/json" multiple>';
+  h += '<button class="btn primary" data-act="load">Load records</button>';
+  if (lastLoad) {
+    h += '<h3>Last load</h3>';
+    lastLoad.report.forEach(function(r){
+      h += '<div class="meta">' + esc(r.name) + ': ' + (r.ok ? esc(r.msg) : '<span class="warn">' + esc(r.msg) + '</span>') + '</div>';
+    });
+    h += '<div class="meta">Items after merge: ' + lastLoad.total + '. Items found in more than one source: ' + lastLoad.multi + '.</div>';
+    lastLoad.warnings.forEach(function(w){ h += '<div class="note">' + esc(w) + '</div>'; });
+  }
+  h += '</div>';
+
+  h += '<div class="panel"><h3>Download record</h3>';
+  h += '<p class="meta">Saves this computer\'s record as one file, with the reviewed meetings and their dates listed. Send this file to anyone who needs the same record.</p>';
+  h += '<button class="btn" data-act="download">Download record</button></div>';
+
+  h += '<div class="panel"><h3>Delete everything</h3>';
+  h += '<p class="meta">Deletes the items and meetings on this computer. Your password, project name and recipients stay saved.</p>';
+  h += '<button class="btn danger" data-act="reset">Delete all data</button></div>';
+
+  h += '<details><summary>Activity log (' + state.audit.length + ')</summary>';
+  h += state.audit.slice(0, 50).map(function(a){
+    return '<div class="meta">' + esc(a.time) + ' · ' + esc(a.action) + ' · ' + esc(a.detail) + '</div>';
+  }).join("");
+  h += '</details>';
+  return h;
+}
+
+/* ---------- events ---------- */
+
+document.addEventListener("click", function(e){
+  var el = e.target;
+  var g = el.closest("[data-go]");
+  if (g) { go(g.getAttribute("data-go")); return; }
+  var v = el.closest("[data-view]");
+  if (v) { dashView = v.getAttribute("data-view"); dashEditId = null; render(); return; }
+  var t = el.closest("[data-tab]");
+  if (t) {
+    var key = t.getAttribute("data-tab");
+    activeTab = activeTab === key ? null : key;
+    render();
+    return;
+  }
+  var s = el.closest("[data-section]");
+  if (s) { approveSection(s.getAttribute("data-section")); return; }
+  var b = el.closest("[data-act]");
+  if (!b) return;
+  var act = b.getAttribute("data-act");
+  var i = parseInt(b.getAttribute("data-i"), 10);
+  var aud = b.getAttribute("data-aud");
+  var id = b.getAttribute("data-id");
+  if (act === "analyse") analyse();
+  else if (act === "manual") showManualPrompt();
+  else if (act === "copy") copyBox("promptBox", "Prompt copied.");
+  else if (act === "check") checkManualReply();
+  else if (act === "approve") decide(i, "approve");
+  else if (act === "reject") decide(i, "reject");
+  else if (act === "change") startEdit(i);
+  else if (act === "save-edit") saveEdit(i);
+  else if (act === "cancel-edit") cancelEdit();
+  else if (act === "edit-item") { dashEditId = id; render(); }
+  else if (act === "cancel-item") { dashEditId = null; render(); }
+  else if (act === "save-item") saveItemEdit(id);
+  else if (act === "audience") toggleAudience(id);
+  else if (act === "share-open") shareOpenWithClient();
+  else if (act === "clear-search") clearSearch();
+  else if (act === "digest-gmail") openDigest("gmail", aud);
+  else if (act === "digest-outlook") openDigest("outlook", aud);
+  else if (act === "digest-mailto") openDigest("mailto", aud);
+  else if (act === "digest-copy") copyBox("digestBox", "Update copied.");
+  else if (act === "undo") undo();
+  else if (act === "finish") finishReview();
+  else if (act === "saveSettings") saveSettings();
+  else if (act === "load") loadFiles();
+  else if (act === "download") downloadRecord();
+  else if (act === "reset") startAgain();
+});
+
+document.addEventListener("input", function(e){
+  var target = e.target;
+  if (target && target.id === "dashSearch") {
+    dashSearch = target.value;
+    refreshDashBody();
+    return;
+  }
+  var k = target.getAttribute && target.getAttribute("data-draft");
+  if (k) state.draft[k] = target.value;
+});
+
+document.addEventListener("change", function(e){
+  if (e.target && e.target.id === "transcriptFile") {
+    loadTranscriptFile(e.target.files[0]);
+  }
+});
+
+/* ---------- start ---------- */
+
+async function init(){
+  render();
+  if (!window.indexedDB) {
+    notice = "This browser cannot save data. Use Chrome or Edge, and download your record before closing the page.";
+    render();
+    return;
+  }
+  try {
+    db = await openDB();
+    await loadState();
+  } catch (e) {
+    notice = "Storage could not open (" + e + "). Use Chrome or Edge, and download your record before closing the page.";
+  }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
