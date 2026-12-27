@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Actora</title>
 <style>
 :root{--bg:#fff;--fg:#1b1f24;--muted:#5b6470;--line:#dde1e6;--card:#fff;--accent:#1a56c4;--btn:#eef2f7;
@@ -11,14 +11,14 @@
 --closed:#7fd69a;--closedbg:#15301f;--open:#f3c96b;--openbg:#3a2f12;--red:#ff8a80;--redbg:#3d1d1b;--blue:#8ab4ff;--bluebg:#18284a;--raise:#c9b3ef;--raisebg:#2b2140;--client:#7fe0e0;--clientbg:#123333}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;padding-top:68px;padding-left:72px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.4;overflow-x:hidden}
-header{position:fixed;top:0;left:0;right:0;height:68px;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;z-index:6}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.4;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;z-index:6}
 header h1{margin:0;font-size:19px}
 header p{margin:2px 0 0;color:var(--muted);font-size:13px}
-main{padding:6px 10px 40px;max-width:620px;margin:0 auto}
-nav{position:fixed;top:68px;bottom:0;left:0;width:72px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);z-index:5;padding-top:4px;overflow-y:auto}
-nav button{flex:0 0 auto;width:100%;min-height:60px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:12px;line-height:1.2;cursor:pointer;padding:6px 4px;white-space:normal;text-align:center}
-nav button.active{color:var(--accent);font-weight:bold;background:var(--btn);box-shadow:inset 3px 0 0 var(--accent)}
+main{padding:6px 10px 16px;max-width:620px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 1 0;min-width:0;min-height:56px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button.active{color:var(--accent);font-weight:bold;box-shadow:inset 0 3px 0 var(--accent)}
 h2{font-size:18px;margin:14px 0 8px}
 h3{font-size:15px;margin:14px 0 6px}
 .banner{background:var(--bluebg);border-radius:10px;padding:12px;margin:10px 0;font-weight:bold;font-size:15px}
@@ -40,7 +40,7 @@ button:disabled{opacity:.5}
 .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:10px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .tabs .btn{flex:0 0 auto;white-space:nowrap;margin:0}
 .tabs .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.reviewbar{position:sticky;top:68px;background:var(--bg);padding:8px 0;z-index:4;border-bottom:1px solid var(--line)}
+.reviewbar{position:sticky;top:58px;background:var(--bg);padding:8px 0;z-index:4;border-bottom:1px solid var(--line)}
 .progress{font-weight:bold;margin:4px 0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
 .stat{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
@@ -68,21 +68,28 @@ summary{cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-it
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border:1px solid var(--line);padding:6px;text-align:left}
 th{background:var(--btn)}
-.toast{display:none;position:fixed;right:12px;bottom:12px;max-width:60vw;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.toast{display:none;position:fixed;left:12px;bottom:76px;max-width:60vw;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media (max-width:480px){
+  header h1{font-size:17px}
+  header p{font-size:12px}
+  main{padding:6px 8px 16px}
+  .stats{grid-template-columns:1fr 1fr}
+  .toast{max-width:70vw}
+}
 </style>
 </head>
 <body>
+<header>
+  <h1>Actora</h1>
+  <p>From meeting conversations to project control.</p>
+</header>
+<main id="view"></main>
 <nav>
   <button data-go="add">Add</button>
   <button data-go="review">Review<span id="pendingCount"></span></button>
   <button data-go="dashboard">Board</button>
   <button data-go="settings">Settings</button>
 </nav>
-<header>
-  <h1>Actora</h1>
-  <p>From meeting conversations to project control.</p>
-</header>
-<main id="view"></main>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -153,7 +160,7 @@ function emptyRecipients(){
 function defaults(){
   return {
     items: [], meetings: [], pending: null, audit: [],
-    settings: {accessPassword: "", projectName: "", recipients: emptyRecipients()},
+    settings: {projectName: "", recipients: emptyRecipients()},
     draft: {number: "", transcript: "", meetingDate: "", reply: "", showManual: false, errors: [], errorStep: 1}
   };
 }
@@ -421,7 +428,6 @@ function nextId(){
   return pad(max + 1);
 }
 
-// Items matching the search box. With no search, every item is returned.
 function scopeItems(){
   var q = norm(dashSearch).toLowerCase();
   if (!q) return state.items;
@@ -434,6 +440,7 @@ function scopeItems(){
   });
 }
 
+// Messages appear in the bottom-left corner and disappear after a few seconds.
 function toast(msg){
   var t = document.getElementById("toast");
   t.textContent = msg;
@@ -475,10 +482,9 @@ function openDB(){
   });
 }
 
-// Reads saved settings. An old OpenRouter key saved in the browser is removed here,
-// so it no longer sits in the browser.
+// Reads saved settings. Old keys and passwords saved in the browser are dropped.
 function readSettings(saved){
-  var s = Object.assign({}, defaults().settings, saved || {});
+  var s = {projectName: (saved && saved.projectName) || ""};
   var rec = emptyRecipients();
   var savedRec = (saved && saved.recipients) || {};
   AUDIENCES.forEach(function(aud){
@@ -487,8 +493,6 @@ function readSettings(saved){
   });
   if (saved && saved.attendees && !rec.team.to.length) rec.team.to = parseList(saved.attendees);
   s.recipients = rec;
-  delete s.attendees;
-  delete s.apiKey;
   return s;
 }
 
@@ -534,7 +538,7 @@ function addressesFrom(list){
   return (list || []).map(emailOf).filter(Boolean);
 }
 
-/* ---------- AI call (through our Netlify function, never directly to OpenRouter) ---------- */
+/* ---------- AI call (through our Netlify function) ---------- */
 
 async function askAI(prompt){
   if (location.protocol === "file:") {
@@ -544,7 +548,7 @@ async function askAI(prompt){
   try {
     res = await fetch(AI_PATH, {
       method: "POST",
-      headers: {"Content-Type": "application/json", "x-app-password": state.settings.accessPassword || ""},
+      headers: {"Content-Type": "application/json"},
       body: JSON.stringify({prompt: prompt})
     });
     data = await res.json().catch(function(){ return null; });
@@ -642,7 +646,7 @@ async function analyse(){
   d.errors = [];
   var problem = checkInputs();
   if (problem) { d.errors = [problem]; return render(); }
- 
+
   var n = parseInt(d.number, 10);
   busy = "Analysing the transcript. This can take a minute...";
   notice = "";
@@ -811,8 +815,6 @@ function copyBox(id, doneMsg){
 
 /* ---------- review: approve, change, reject ---------- */
 
-// A status update changes the item. A date that differs from the original becomes a proposed date.
-// A date changed by hand during review replaces the original.
 function applyStatus(d, label){
   var item = findItem(d.item_id);
   if (!item) return false;
@@ -1169,7 +1171,7 @@ function downloadRecord(){
 }
 
 async function startAgain(){
-  if (!confirm("Delete all items and meetings on this computer? Download the record first if you want to keep it. Your settings are kept.")) return;
+  if (!confirm("Delete all items and meetings on this computer? Download the record first if you want to keep it. Your recipients and project name are kept.")) return;
   undoStack = [];
   state.items = [];
   state.meetings = [];
@@ -1184,9 +1186,8 @@ async function startAgain(){
   toast("Record deleted.");
 }
 
-// Saves the access password, project name and every audience's To and CC lists.
+// Saves the project name and every audience's To and CC lists.
 async function saveSettings(){
-  state.settings.accessPassword = document.getElementById("accessPassword").value.trim();
   state.settings.projectName = document.getElementById("projectName").value.trim();
   AUDIENCES.forEach(function(aud){
     state.settings.recipients[aud].to = parseList(document.getElementById("rec-" + aud + "-to").value);
@@ -1819,10 +1820,7 @@ function recipientsBlock(aud){
 
 function renderSettings(){
   var h = '<h2>Settings</h2>';
-  h += '<div class="panel"><h3>Access password</h3>';
-  h += '<p class="meta">The AI runs on the Actora server, so no OpenRouter key is needed here. Enter the access password you were given. It is saved only on this computer.</p>';
-  h += '<label for="accessPassword">Access password</label><input type="password" id="accessPassword" value="' + esc(state.settings.accessPassword) + '" autocomplete="off">';
-  h += '<h3>Project</h3>';
+  h += '<div class="panel"><h3>Project</h3>';
   h += '<label for="projectName">Project name (used in the email subject and text)</label><input id="projectName" value="' + esc(state.settings.projectName) + '">';
   h += '</div>';
 
@@ -1849,7 +1847,7 @@ function renderSettings(){
   h += '<button class="btn" data-act="download">Download record</button></div>';
 
   h += '<div class="panel"><h3>Delete everything</h3>';
-  h += '<p class="meta">Deletes the items and meetings on this computer. Your password, project name and recipients stay saved.</p>';
+  h += '<p class="meta">Deletes the items and meetings on this computer. Your recipients and project name stay saved.</p>';
   h += '<button class="btn danger" data-act="reset">Delete all data</button></div>';
 
   h += '<details><summary>Activity log (' + state.audit.length + ')</summary>';
