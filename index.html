@@ -159,10 +159,19 @@ function emptyRecipients(){
   return {team: {to: [], cc: []}, client: {to: [], cc: []}, steerco: {to: [], cc: []}};
 }
 
+// Used until recipients are saved in this browser. Saved changes take priority.
+function defaultRecipients(){
+  var rec = emptyRecipients();
+  rec.team.to = ["hardidalal20@gmail.com"];
+  rec.client.to = ["hardidalal@gmail.com"];
+  rec.client.cc = ["hardidalal20@gmail.com"];
+  return rec;
+}
+
 function defaults(){
   return {
     items: [], meetings: [], pending: null, audit: [],
-    settings: {projectName: "", recipients: emptyRecipients()},
+    settings: {projectName: "", recipients: defaultRecipients()},
     draft: {number: "", transcript: "", meetingDate: "", reply: "", showManual: false, errors: [], errorStep: 1}
   };
 }
@@ -487,13 +496,18 @@ function openDB(){
 // Reads saved settings. Old keys and passwords saved in the browser are dropped.
 function readSettings(saved){
   var s = {projectName: (saved && saved.projectName) || ""};
-  var rec = emptyRecipients();
+  var rec = defaultRecipients();
   var savedRec = (saved && saved.recipients) || {};
   AUDIENCES.forEach(function(aud){
-    rec[aud].to = Array.isArray(savedRec[aud] && savedRec[aud].to) ? savedRec[aud].to.slice() : [];
-    rec[aud].cc = Array.isArray(savedRec[aud] && savedRec[aud].cc) ? savedRec[aud].cc.slice() : [];
+    var to = Array.isArray(savedRec[aud] && savedRec[aud].to) ? savedRec[aud].to.slice() : [];
+    var cc = Array.isArray(savedRec[aud] && savedRec[aud].cc) ? savedRec[aud].cc.slice() : [];
+    // Keep what was saved, including blanks saved from Settings.
+    if ((saved && saved.recipientsSaved) || to.length || cc.length) rec[aud] = {to: to, cc: cc};
   });
-  if (saved && saved.attendees && !rec.team.to.length) rec.team.to = parseList(saved.attendees);
+  var savedTeam = savedRec.team || {};
+  var hasTeamTo = savedTeam.to && savedTeam.to.length;
+  if (saved && saved.attendees && !saved.recipientsSaved && !hasTeamTo) rec.team.to = parseList(saved.attendees);
+  s.recipientsSaved = !!(saved && saved.recipientsSaved);
   s.recipients = rec;
   return s;
 }
@@ -1195,6 +1209,7 @@ async function saveSettings(){
     state.settings.recipients[aud].to = parseList(document.getElementById("rec-" + aud + "-to").value);
     state.settings.recipients[aud].cc = parseList(document.getElementById("rec-" + aud + "-cc").value);
   });
+  state.settings.recipientsSaved = true;
   await save();
   notice = "";
   render();
