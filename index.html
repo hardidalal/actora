@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Actora</title>
 <style>
 :root{--bg:#fff;--fg:#1b1f24;--muted:#5b6470;--line:#dde1e6;--card:#fff;--accent:#1a56c4;--btn:#eef2f7;
@@ -11,14 +11,15 @@
 --closed:#7fd69a;--closedbg:#15301f;--open:#f3c96b;--openbg:#3a2f12;--red:#ff8a80;--redbg:#3d1d1b;--blue:#8ab4ff;--bluebg:#18284a;--raise:#c9b3ef;--raisebg:#2b2140;--client:#7fe0e0;--clientbg:#123333}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.4;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;z-index:6}
-header h1{margin:0;font-size:19px}
-header p{margin:2px 0 0;color:var(--muted);font-size:13px}
-main{padding:6px 10px 16px;max-width:620px;margin:0 auto}
-nav{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1 1 0;min-width:0;min-height:56px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-nav button.active{color:var(--accent);font-weight:bold;box-shadow:inset 0 3px 0 var(--accent)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.4;overflow-x:hidden}
+.topbar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{padding:12px 14px 8px}
+.brand h1{margin:0;font-size:30px;line-height:1.15;font-weight:bold}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:15px;font-style:italic}
+nav{display:flex;border-top:1px solid var(--line)}
+nav button{flex:1 1 0;min-width:0;min-height:46px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;line-height:1.2;cursor:pointer;padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button.active{color:var(--accent);font-weight:bold;box-shadow:inset 0 -3px 0 var(--accent)}
+main{padding:6px 10px 40px;max-width:620px;margin:0 auto}
 h2{font-size:18px;margin:14px 0 8px}
 h3{font-size:15px;margin:14px 0 6px}
 .banner{background:var(--bluebg);border-radius:10px;padding:12px;margin:10px 0;font-weight:bold;font-size:15px}
@@ -40,7 +41,6 @@ button:disabled{opacity:.5}
 .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:10px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .tabs .btn{flex:0 0 auto;white-space:nowrap;margin:0}
 .tabs .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.reviewbar{position:sticky;top:58px;background:var(--bg);padding:8px 0;z-index:4;border-bottom:1px solid var(--line)}
 .progress{font-weight:bold;margin:4px 0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
 .stat{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
@@ -68,28 +68,30 @@ summary{cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-it
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border:1px solid var(--line);padding:6px;text-align:left}
 th{background:var(--btn)}
-.toast{display:none;position:fixed;left:12px;bottom:76px;max-width:60vw;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.toast{display:none;position:fixed;left:12px;bottom:12px;max-width:60vw;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 @media (max-width:480px){
-  header h1{font-size:17px}
-  header p{font-size:12px}
-  main{padding:6px 8px 16px}
+  .brand h1{font-size:26px}
+  .brand p{font-size:14px}
+  main{padding:6px 8px 40px}
   .stats{grid-template-columns:1fr 1fr}
   .toast{max-width:70vw}
 }
 </style>
 </head>
 <body>
-<header>
-  <h1>Actora</h1>
-  <p>From meeting conversations to project control.</p>
-</header>
+<div class="topbar">
+  <div class="brand">
+    <h1>Actora</h1>
+    <p>Where conversations become commitments.</p>
+  </div>
+  <nav>
+    <button data-go="add">Add</button>
+    <button data-go="review">Review<span id="pendingCount"></span></button>
+    <button data-go="dashboard">Dashboard</button>
+    <button data-go="settings">Settings</button>
+  </nav>
+</div>
 <main id="view"></main>
-<nav>
-  <button data-go="add">Add</button>
-  <button data-go="review">Review<span id="pendingCount"></span></button>
-  <button data-go="dashboard">Board</button>
-  <button data-go="settings">Settings</button>
-</nav>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -982,7 +984,7 @@ async function finishReview(){
   toast("Review saved.");
 }
 
-/* ---------- editing an item on the Board ---------- */
+/* ---------- editing an item on the Dashboard ---------- */
 
 function editCardHtml(r){
   var opts = STATUSES.map(function(s){
@@ -1010,7 +1012,7 @@ async function saveItemEdit(id){
     it.owner_source = owner ? "manual" : null;
   }
   if (st !== it.latest_status) {
-    it.history.push({meeting: it.latest_meeting, status: st, quote: "", basis: "edited on Board"});
+    it.history.push({meeting: it.latest_meeting, status: st, quote: "", basis: "edited on Dashboard"});
     it.latest_status = st;
   }
   if (due !== it.due_date_text) {
@@ -1475,7 +1477,7 @@ function renderReview(){
   var p = state.pending;
   if (!p) return '<div class="panel empty">Nothing to review yet. Analyse a transcript on the Add meeting screen.</div>';
   var total = p.proposals.length, left = pendingLeft();
-  var h = '<div class="reviewbar">';
+  var h = '<div class="panel">';
   h += '<h2 style="margin:4px 0">' + esc(p.label) + ': check each change</h2>';
   h += '<div class="progress">' + (total - left) + ' of ' + total + ' done</div>';
   h += '<div class="row">';
